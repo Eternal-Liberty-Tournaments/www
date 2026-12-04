@@ -256,12 +256,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                     </div>
                   )}
                 </div>
-                {content && content.hours.length > 0 && (
-                  <div className="card" style={{ padding: 18 }}>
-                    <div className="eyebrow">Doors</div>
-                    {content.hours.map((h) => <div key={h.day} className="row" style={{ fontSize: 17 }}><span>{h.day}</span><span className="soft">{h.hours}</span></div>)}
-                  </div>
-                )}
               </div>
               {venue && mapQuery && (
                 <div className="venue-map">
