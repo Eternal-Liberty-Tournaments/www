@@ -51,6 +51,13 @@ export type TravelInfo = {
   routes: { title: string; lines: string[] }[];
 };
 
+export type Amenities = {
+  title: string;
+  intro: string[];
+  groups: { title: string; note?: string; items: { name: string; where: string; text: string }[] }[];
+  tips: { title: string; text: string }[];
+};
+
 export type EventContent = {
   tagline: string;
   prizing?: string;
@@ -69,6 +76,7 @@ export type EventContent = {
   venueNote?: string;
   venue?: VenueInfo;
   travel?: TravelInfo;
+  amenities?: Amenities;
   outfitter?: { name: string; text: string; url?: string };
   info: { title: string; text: string; href?: string }[];
 };
@@ -271,14 +279,109 @@ export const eventContent: Record<string, EventContent> = {
         },
       ],
     },
+    amenities: {
+      title: "Welcome to Old City Philadelphia: your Eternal Liberty weekend guide",
+      intro: [
+        "Whether you are grabbing a quick bite between Swiss rounds, hunting down an authentic Philly cheesesteak after an event, or bringing family along for Eternal Liberty, everything you see on this list is an easy walk or short transit ride from Hamilton's Hand.",
+        "Eternal Liberty and Hamilton's Hand will have plenty of snacks, fresh coffee from our barista bar, and drinks for sale all weekend long.",
+      ],
+      groups: [
+        {
+          title: "Quick bites & coffee",
+          note: "Under 5 minutes on foot",
+          items: [
+            { name: "FRIEDA", where: "320 Walnut St — 2-min walk", text: "A cozy, bright European-style café just down the block. Ideal for morning coffee, fresh pastries, omelettes, and hearty brunch plates before rounds start. (Note: No Wi-Fi/laptops in the main dining room—great for unplugging between matches.)" },
+            { name: "Olivier Cafe", where: "50 S 3rd St — 4-min walk", text: "Fast-casual spot with touchscreen ordering kiosks for quick, customizable breakfast burritos, paninis, salads, and specialty lattes." },
+            { name: "Café Square One", where: "311 Market St — 4-min walk", text: "All-day breakfast sandwiches, wraps, protein bowls, and strong coffee with plenty of vegan and vegetarian options." },
+            { name: "3J's Cafe", where: "317 Market St — 4-min walk", text: "Relaxed neighborhood bistro serving generous breakfast tacos, French toast, burgers, and hand-cut fries." },
+          ],
+        },
+        {
+          title: "Iconic Philly cheesesteaks",
+          items: [
+            { name: "Oh Brother Philly", where: "206 Market St — 4-min walk", text: "Known for 100% fresh shaved ribeye on toasted or seeded rolls, Cooper Sharp cheese, and garlic parm fries. Open until 3:00 AM on Friday and Saturday nights for post-event cravings." },
+            { name: "Sonny's Famous Steaks", where: "228 Market St — 4-min walk", text: "A classic Old City staple serving traditional ribeye cheesesteaks, burgers, and fresh-cut fries right up the block from the venue." },
+            { name: "Campo's Philly Cheesesteaks", where: "214 Market St — 4-min walk", text: "Another beloved Market Street institution offering classic steaks, chicken cheesesteaks, hoagies, and vegan steak options." },
+          ],
+        },
+        {
+          title: "Sit-down dinners & late-night hangouts",
+          items: [
+            { name: "Malooga", where: "134 Chestnut St — 4-min walk", text: "Highly rated Yemeni and Middle Eastern restaurant serving fall-off-the-bone Lamb Haneeth, Chicken Mandi, fresh tandoor bread, and Adani Chai. Great for group dinners (reservations recommended)." },
+            { name: "Positano Coast by Aldo Lamberti", where: "212 Walnut St, 2nd Floor — 1-min walk", text: "Literally steps from Hamilton's Hand, offering coastal Italian pastas, fresh seafood, flatbreads, and a lively second-floor bar for happy hour or dinner." },
+            { name: "Sassafras", where: "48 S 2nd St — 5-min walk", text: "A warm, wood-paneled historic bar dating back to 1870. Known for classic cocktails, great burgers, and late-night bar food until 2:00 AM." },
+            { name: "Khyber Pass Pub", where: "56 S 2nd St — 5-min walk", text: "Beloved Old City gastropub with an extensive craft beer list, Southern-inspired comfort food, po'boys, and vegan options." },
+            { name: "Talula's Garden", where: "210 W Washington Square — 10-min walk", text: "Upscale seasonal farm-to-table dining overlooking Washington Square. Ideal if you are looking for a celebratory Sunday night dinner (book reservations well in advance)." },
+          ],
+        },
+        {
+          title: "Sightseeing & historic landmarks",
+          note: "All within 10 minutes. Old City is America's most historic square mile, making it easy to fit sightseeing into a bye round or a Sunday morning stroll.",
+          items: [
+            { name: "Independence Hall", where: "520 Chestnut St — 6-min walk", text: "The UNESCO World Heritage Site where both the Declaration of Independence and the U.S. Constitution were debated and signed. Timed tour tickets are available online via Recreation.gov ($1 administrative fee)." },
+            { name: "The Liberty Bell Center", where: "526 Market St — 7-min walk", text: "Free admission, no tickets required. View the iconic cracked bell up close with Independence Hall framed through the glass pavilion behind it." },
+            { name: "Museum of the American Revolution", where: "101 S 3rd St — 3-min walk", text: "Just around the corner from the venue, featuring immersive galleries, Revolutionary War artifacts, and George Washington's original headquarters tent." },
+            { name: "National Constitution Center", where: "525 Arch St — 10-min walk", text: "Interactive museum featuring live theatrical presentations and Signers' Hall, where you can walk among 42 life-size bronze statues of the Founding Fathers." },
+            { name: "Betsy Ross House & Elfreth's Alley", where: "239 Arch St & 126 Elfreth's Alley — 8–10 min walk", text: "Tour the 18th-century home of the famous flagmaker, then stroll down Elfreth's Alley—the oldest continuously inhabited residential street in America." },
+          ],
+        },
+        {
+          title: "Other Philadelphia attractions",
+          note: "10–20 minutes by transit or rideshare. If you have extra time on Friday afternoon or Monday of Presidents' Day Weekend, check out these Philly favorites.",
+          items: [
+            { name: "Reading Terminal Market", where: "1136 Arch St — 10-min transit / 20-min walk", text: "One of America's oldest and largest indoor public markets, packed with over 80 vendors selling roast pork sandwiches, Pennsylvania Dutch pretzels, baked goods, and global cuisine." },
+            { name: "Philadelphia's Magic Gardens", where: "1020 South St — 10-min rideshare / 20-min walk", text: "An immersive, folk-art mosaic labyrinth spanning indoor galleries and a massive outdoor sculpture garden." },
+            { name: "Philadelphia Museum of Art & the \"Rocky\" Steps", where: "2600 Benjamin Franklin Pkwy — 15-min rideshare", text: "Run the famous front steps for a skyline photo with the Rocky statue, or explore one of the premier art museums in the country." },
+            { name: "Chinatown", where: "10th & Arch St — 10-min transit / 18-min walk", text: "A bustling neighborhood just north of Market Street offering hand-drawn noodles, dim sum, hot pot, Korean BBQ, and late-night bubble tea." },
+          ],
+        },
+        {
+          title: "Bringing family or non-players? Right around the corner",
+          note: "Whether your partner, kids, or friends are tagging along, Philadelphia has plenty of indoor, winter-friendly attractions just steps or a quick ride from Hamilton's Hand.",
+          items: [
+            { name: "Museum of Illusions Philadelphia", where: "401 Market St — 6-min walk", text: "A hit with kids, teens, and adults alike. Spend an hour exploring over 50 mind-bending holograms, vortex tunnels, tilted rooms, and interactive optical illusion photo ops. (Timed tickets recommended on weekends.)" },
+            { name: "Film Society Bourse", where: "400 Ranstead St (formerly Landmark's Ritz at the Bourse)", text: "First-run independent, international, and art-house films, plus curated repertory screenings and the monthly late-night After Hours." },
+            { name: "Independence Blue Cross RiverRink Winterfest", where: "101 S Christopher Columbus Blvd — 7-min walk via Walnut St pedestrian bridge", text: "Philadelphia's seasonal waterfront winter village features an outdoor NHL-sized ice skating rink, cozy warming cabins, fire pits, arcade games, and hot chocolate." },
+            { name: "Science History Institute", where: "315 Chestnut St — 3-min walk", text: "A hidden gem right around the corner from Hamilton's Hand with free admission, interactive touch-table exhibits on chemistry and everyday inventions, and weekend family programming." },
+            { name: "Benjamin Franklin Museum", where: "317 Chestnut St — 3-min walk", text: "Tucked inside Franklin Court, this interactive underground museum lets kids and adults explore Franklin's inventions, printing press, and diplomatic adventures through hands-on stations." },
+            { name: "Fireman's Hall Museum", where: "147 N 2nd St — 9-min walk", text: "A free historic firehouse museum showcasing antique hand-pumped and horse-drawn fire engines, uniforms kids can try on, and interactive fire-safety exhibits." },
+            { name: "Museum for Art in Wood", where: "141 N 3rd St — 8-min walk", text: "Free admission (suggested donation) to see imaginative contemporary wood sculptures, plus a Free Family Craft Table on Sunday afternoons from 12:00 PM to 4:00 PM." },
+          ],
+        },
+        {
+          title: "High-energy indoor adventures",
+          note: "10–15 minutes by transit or rideshare",
+          items: [
+            { name: "The Franklin Institute", where: "222 N 20th St — 12-min rideshare / 15-min transit", text: "Philly's premier hands-on science museum—famous for its Giant Walk-Through Heart, Fels Planetarium shows, Sir Isaac's Loft physics playground, and sports zone. (Best for ages 5+.)" },
+            { name: "Adventure Aquarium", where: "1 Riverside Dr, Camden, NJ — 10-min drive across the Ben Franklin Bridge", text: "Home to the largest collection of sharks in the Northeast, a walk-through Shark Tunnel, Little Blue penguins, and Nile hippos—all completely indoors." },
+            { name: "Please Touch Museum", where: "4231 Avenue of the Republic — 15-min rideshare", text: "The ultimate indoor play museum for younger kids (ages 1–8), featuring a full-size historic carousel, water-play tables, a kid-sized supermarket, and imaginative play zones." },
+            { name: "Beat The Bomb Philadelphia", where: "1218 Chestnut St — 10-min transit / 20-min walk", text: "A live-action, team-based video game experience where groups work through laser mazes and high-tech puzzle rooms to disarm a \"paint, foam, or slime bomb.\" (Great for families with older kids and teens.)" },
+            { name: "Time Mission Philadelphia", where: "1530 Chestnut St — 12-min transit", text: "Over 30 fast-paced physical and mental challenge rooms where groups race the clock together—part escape room, part obstacle course. (Ages 6+.)" },
+            { name: "The Universal Sphere at Comcast Center", where: "1800 Arch St — 15-min transit", text: "A free, 15-minute immersive 360-degree dome theater experience inside the Comcast Technology Center lobby. (Reserve free timed passes online in advance.)" },
+          ],
+        },
+        {
+          title: "Relaxed shopping, sweets & low-key hangouts",
+          items: [
+            { name: "Shane Confectionery & The Franklin Fountain", where: "110 & 116 Market St — 5-min walk", text: "Step inside America's oldest continuously operating candy store for house-made chocolates and clear toy candies, then grab old-fashioned sodas or ice cream next door at the 1900s-style soda fountain." },
+            { name: "Bourse Food Hall", where: "111 S Independence Mall E — 5-min walk", text: "A spacious, historic indoor atrium right next to the Liberty Bell with casual food stalls, coffee, and plenty of seating to relax out of the February chill." },
+          ],
+        },
+      ],
+      tips: [
+        { title: "Getting around", text: "Old City is flat, compact, and best explored on foot. For trips to Center City or the Art Museum, hop on the SEPTA Market-Frankford Line (L) at 2nd St & Market St or use rideshare." },
+        { title: "February weather", text: "Mid-February in Philadelphia typically sees highs in the low 40s°F and lows in the upper 20s°F—pack a warm coat and layers for walking between hotels, restaurants, and the tournament hall." },
+        { title: "Parking", text: "Street parking in Old City is tightly limited. Driving attendees should reserve discounted spaces ahead of time via SpotHero or ParkMobile at nearby garages (such as the Ritz Garage on 2nd St or the Bourse Garage on Ranstead St)." },
+      ],
+    },
     outfitter: {
       name: "PropagandaMTG",
       text: "Buy, sell and trade high-end Eternal singles all weekend, or book a pre-event selling appointment.",
       url: "https://www.propagandamtg.com/",
     },
     info: [
-      { title: "Amenities", text: "Old City dining, sightseeing and entertainment near the venue" },
-      { title: "FAQ", text: "Badges, refunds, payouts and what to bring" },
+      { title: "Amenities", text: "Old City dining, sightseeing and entertainment near the venue", href: "#amenities" },
+      { title: "FAQ", text: "Attending, badges, food, venue and more", href: "/faq/" },
       { title: "Proxy Policy", text: "Up to 15 proxies in the Vintage Classic, none in Legacy or Premodern", href: "/proxy-policy/" },
     ],
   },

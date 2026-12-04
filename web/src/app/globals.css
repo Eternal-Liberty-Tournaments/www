@@ -219,3 +219,16 @@ section[id] { scroll-margin-top: 24px; }
   .guest-photo { width: 76px; height: 76px; }
   .schedule-item { flex-wrap: wrap; }
 }
+
+/* Amenities guide */
+.amenity-group { margin-top: 8px; }
+.amenity-list { display: flex; flex-direction: column; }
+.amenity { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.amenity:last-child { border-bottom: 0; }
+.amenity-name { font-size: 18px; color: var(--text); }
+
+/* FAQ */
+.faq-group { margin-top: 36px; }
+.faq-item { border-bottom: 1px solid var(--line-soft); padding: 18px 0; }
+.faq-item h3 { color: var(--gold); font-size: 21px; margin: 0 0 8px; }
+.faq-item p { margin: 0 0 10px; }

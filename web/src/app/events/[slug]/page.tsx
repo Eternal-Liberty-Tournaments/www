@@ -42,6 +42,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   if (content?.guests.length) outline.push({ id: "guests", label: "Guests" });
   outline.push({ id: "venue", label: "Venue" });
   if (travel) outline.push({ id: "travel", label: "Travel & Hotels" });
+  if (content?.amenities) outline.push({ id: "amenities", label: "Amenities" });
   if (content?.info.length) outline.push({ id: "info", label: "Event Info" });
   const has = (id: string) => outline.some((i) => i.id === id);
   const mapBox = venue && [venue.lon - 0.006, venue.lat - 0.003, venue.lon + 0.006, venue.lat + 0.003].join(",");
@@ -306,6 +307,40 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   <div key={r.title} className="route">
                     <div className="eyebrow">{r.title}</div>
                     {r.lines.map((l) => <p key={l.slice(0, 40)} className="soft">{l}</p>)}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {content?.amenities && (
+            <section id="amenities" className="section">
+              <div className="script">Around the venue</div>
+              <h2 className="h-section">Amenities</h2>
+              <div className="prose" style={{ maxWidth: "none" }}>
+                <h3 style={{ marginTop: 0 }}>{content.amenities.title}</h3>
+                {content.amenities.intro.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+              </div>
+              {content.amenities.groups.map((g) => (
+                <div key={g.title} className="amenity-group">
+                  <h3 className="subhead" style={{ color: "var(--gold)" }}>{g.title}</h3>
+                  {g.note && <p className="muted" style={{ marginTop: -6, fontSize: 15 }}>{g.note}</p>}
+                  <div className="amenity-list">
+                    {g.items.map((i) => (
+                      <div key={i.name} className="amenity">
+                        <div><span className="amenity-name">{i.name}</span> <span className="muted" style={{ fontSize: 14 }}>· {i.where}</span></div>
+                        <div className="soft" style={{ fontSize: 16 }}>{i.text}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+              <h3 className="subhead" style={{ color: "var(--gold)" }}>Local tips</h3>
+              <div className="routes">
+                {content.amenities.tips.map((t) => (
+                  <div key={t.title} className="route">
+                    <div className="eyebrow">{t.title}</div>
+                    <p className="soft">{t.text}</p>
                   </div>
                 ))}
               </div>
