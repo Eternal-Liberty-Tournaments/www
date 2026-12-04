@@ -43,14 +43,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   outline.push({ id: "venue", label: "Venue" });
   if (travel) outline.push({ id: "travel", label: "Travel & Hotels" });
   if (content?.amenities) outline.push({ id: "amenities", label: "Amenities" });
-  if (content?.info.length) outline.push({ id: "info", label: "Event Info" });
+  if (content?.faq?.length) outline.push({ id: "faq", label: "FAQ" });
   const has = (id: string) => outline.some((i) => i.id === id);
-  const mapBox = venue && [venue.lon - 0.006, venue.lat - 0.003, venue.lon + 0.006, venue.lat + 0.003].join(",");
+  // Google Maps search for the venue by name and address (shows the business pin, hours and photos).
+  const mapQuery = venue && encodeURIComponent(`${venue.name}, ${venue.addressLines.join(", ")}`);
 
   return (
     <>
       <section id="top" className="hero-event">
-        <div className="container" style={{ padding: "48px 24px 56px" }}>
+        <div className="container" style={{ paddingTop: 48, paddingBottom: 56 }}>
           <div className="breadcrumb"><Link href="/events/">Events</Link> / {event.name}</div>
           <h1>{event.name}</h1>
           {content?.tagline && <div className="script" style={{ fontSize: 38, color: "var(--text)", marginTop: 10 }}>{content.tagline}</div>}
@@ -250,28 +251,23 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                   {venue && (
                     <div className="btn-row" style={{ marginTop: 12 }}>
                       <a className="btn btn-small" target="_blank" rel="noopener noreferrer"
-                        href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${venue.name}, ${venue.addressLines.join(", ")}`)}`}>Get directions</a>
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`}>Get directions</a>
                       {venue.phone && <a className="btn-outline btn-small" href={`tel:${venue.phone.replace(/[^0-9+]/g, "")}`}>{venue.phone}</a>}
                     </div>
                   )}
                 </div>
-                {content && content.hours.length > 0 && (
-                  <div className="card" style={{ padding: 18 }}>
-                    <div className="eyebrow">Doors</div>
-                    {content.hours.map((h) => <div key={h.day} className="row" style={{ fontSize: 17 }}><span>{h.day}</span><span className="soft">{h.hours}</span></div>)}
-                  </div>
-                )}
               </div>
-              {venue && mapBox && (
+              {venue && mapQuery && (
                 <div className="venue-map">
                   <iframe
                     title={`Map of ${venue.name}`}
-                    src={`https://www.openstreetmap.org/export/embed.html?bbox=${mapBox}&layer=mapnik&marker=${venue.lat},${venue.lon}`}
+                    src={`https://maps.google.com/maps?q=${mapQuery}&z=16&output=embed`}
                     loading="lazy"
-                    referrerPolicy="no-referrer"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
                   />
                   <a className="muted" style={{ fontSize: 13 }} target="_blank" rel="noopener noreferrer"
-                    href={`https://www.openstreetmap.org/?mlat=${venue.lat}&mlon=${venue.lon}#map=17/${venue.lat}/${venue.lon}`}>View larger map · © OpenStreetMap contributors</a>
+                    href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`}>Open in Google Maps</a>
                 </div>
               )}
             </div>
@@ -347,17 +343,24 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </section>
           )}
 
-          {content && content.info.length > 0 && (
-            <section id="info" className="section">
-              <h2 style={{ fontSize: 36, marginBottom: 20 }}>Event info</h2>
-              <div className="grid">
-                {content.info.map((i) => (
-                  <a key={i.title} href={i.href} className={i.href ? "card card-link" : "card"} style={{ background: "transparent" }}>
-                    <div style={{ fontSize: 22, color: "var(--gold)" }}>{i.title}{i.href ? " →" : ""}</div>
-                    <div className="muted" style={{ fontSize: 15, marginTop: 6 }}>{i.text}</div>
-                  </a>
-                ))}
-              </div>
+          {content?.faq && content.faq.length > 0 && (
+            <section id="faq" className="section">
+              <div className="script">Good to know</div>
+              <h2 className="h-section">FAQ</h2>
+              {content.faq.map((group) => (
+                <div key={group.title} className="faq-group">
+                  <h3 className="subhead" style={{ color: "var(--gold)" }}>{group.title}</h3>
+                  {group.items.map((item) => (
+                    <details key={item.question} className="faq-item">
+                      <summary>{item.question}</summary>
+                      <div className="faq-answer">
+                        {item.answer.map((a) => <p key={a.slice(0, 40)}>{a}</p>)}
+                        {item.link && <a href={item.link.href}>{item.link.label} →</a>}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              ))}
             </section>
           )}
         </div>

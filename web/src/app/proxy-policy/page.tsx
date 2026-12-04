@@ -4,7 +4,7 @@ export const metadata = { title: "Proxy Policy · Eternal Liberty" };
 
 export default function ProxyPolicyPage() {
   return (
-    <div className="container" style={{ padding: "64px 24px 24px" }}>
+    <div className="container page">
       <div className="script">Read before you sleeve up</div>
       <h1 className="h-page">{proxyPolicy.title}</h1>
       {proxyPolicy.subtitle && <div className="muted" style={{ marginTop: 6, fontStyle: "italic" }}>{proxyPolicy.subtitle}</div>}

@@ -25,6 +25,7 @@ img { max-width: 100%; display: block; }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 /* Vertical only, so .container keeps its side padding. */
 .section { padding-top: 64px; padding-bottom: 16px; }
+.page { padding-top: 64px; padding-bottom: 24px; }
 .script { font-family: var(--font-script), cursive; color: var(--gold); font-size: 36px; line-height: 1.2; }
 .eyebrow { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
 .muted { color: var(--muted); }
@@ -208,7 +209,7 @@ section[id] { scroll-margin-top: 24px; }
 .guest-name { font-size: 22px; }
 .venue { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 .venue-map { display: flex; flex-direction: column; gap: 6px; }
-.venue-map iframe { width: 100%; height: 380px; border: 1px solid var(--line); filter: invert(.92) hue-rotate(180deg) saturate(.6) brightness(.95); }
+.venue-map iframe { width: 100%; height: 380px; border: 1px solid var(--line); }
 .routes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .route { border-top: 1px solid var(--line); padding-top: 12px; }
 .route p { font-size: 16px; margin: 8px 0 0; }
@@ -227,8 +228,70 @@ section[id] { scroll-margin-top: 24px; }
 .amenity:last-child { border-bottom: 0; }
 .amenity-name { font-size: 18px; color: var(--text); }
 
-/* FAQ */
-.faq-group { margin-top: 36px; }
-.faq-item { border-bottom: 1px solid var(--line-soft); padding: 18px 0; }
-.faq-item h3 { color: var(--gold); font-size: 21px; margin: 0 0 8px; }
-.faq-item p { margin: 0 0 10px; }
+/* Event FAQ (expandable) */
+.faq-group { margin-top: 8px; }
+.faq-item { border-bottom: 1px solid var(--line-soft); }
+.faq-item summary { cursor: pointer; list-style: none; padding: 16px 32px 16px 0; font-size: 19px; position: relative; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; position: absolute; right: 4px; top: 12px; color: var(--gold); font-size: 24px; }
+.faq-item[open] summary::after { content: "–"; }
+.faq-item[open] summary { color: var(--gold); }
+.faq-answer { padding: 0 0 16px; color: var(--text-soft); font-size: 17px; }
+.faq-answer p { margin: 0 0 10px; }
+
+/* Header: links inline on wide screens, behind "Menu" on phones */
+.nav-right { display: flex; align-items: center; gap: 28px; }
+.main-menu { position: relative; }
+.menu-button { display: none; background: none; border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 16px; padding: 7px 14px; min-height: 40px; cursor: pointer; }
+.site-nav { flex-wrap: nowrap; }
+.logo img { flex: none; }
+
+/* Event rows (Home, Events) */
+.event-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 24px; }
+.event-row-name { font-size: 28px; line-height: 1.15; }
+.event-row-cta { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+
+@media (max-width: 760px) {
+  .menu-button { display: inline-flex; align-items: center; gap: 8px; }
+  .nav-right { gap: 12px; }
+  .nav-links { display: none; position: absolute; right: 0; top: calc(100% + 10px); z-index: 30; min-width: 220px;
+    flex-direction: column; gap: 0; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .nav-links.open { display: flex; }
+  .nav-links > a { padding: 14px 18px; font-size: 17px; border-bottom: 1px solid var(--line-soft); }
+  .nav-links > a:last-child { border-bottom: 0; }
+  .nav-links a[aria-current="page"] { border-bottom: 1px solid var(--line-soft); }
+  .site-nav { padding: 14px 16px; }
+  .logo { font-size: 19px; gap: 10px; }
+  .logo img { width: 36px; height: 36px; }
+}
+
+@media (max-width: 640px) {
+  .container { padding-left: 16px; padding-right: 16px; }
+  .outline { margin: 0 -16px; }
+  .outline ul { padding-left: 16px; }
+  .event-row { grid-template-columns: auto minmax(0, 1fr); gap: 14px 16px; padding: 16px; }
+  .event-row .date-block { min-width: 64px; padding: 8px 4px; }
+  .event-row .date-block .d { font-size: 24px; }
+  .event-row-name { font-size: 22px; }
+  .event-row-cta { grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; }
+  .event-row-cta .btn, .event-row-cta .btn-outline { flex: 1; }
+  .hero-home-inner { padding: 28px 16px 26px; }
+  .hero-event h1 { font-size: 40px; }
+  .hero-event .script { font-size: 28px !important; }
+  .h-section { font-size: 30px; }
+  .h-page { font-size: 34px; }
+  .page { padding-top: 36px; }
+  .section { padding-top: 44px; }
+  .card { padding: 18px; }
+  .meta { gap: 14px 22px; font-size: 16px; }
+  .footer-brand img { width: 52px; height: 52px; }
+  .footer-top { gap: 24px; }
+  .site-footer { margin-top: 48px; }
+  .prose { font-size: 17px; }
+  .venue-map iframe { height: 280px; }
+  .schedule-time { min-width: 70px; font-size: 16px; }
+  .schedule-day-title { font-size: 21px; }
+  .guest { gap: 14px; padding: 12px; }
+  .guest-name { font-size: 19px; }
+  .account-dropdown { right: -8px; }
+}

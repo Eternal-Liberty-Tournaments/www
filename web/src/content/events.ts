@@ -58,6 +58,9 @@ export type Amenities = {
   tips: { title: string; text: string }[];
 };
 
+export type FaqItem = { question: string; answer: string[]; link?: { label: string; href: string } };
+export type FaqGroup = { title: string; items: FaqItem[] };
+
 export type EventContent = {
   tagline: string;
   prizing?: string;
@@ -77,8 +80,9 @@ export type EventContent = {
   venue?: VenueInfo;
   travel?: TravelInfo;
   amenities?: Amenities;
+  /** Event FAQ, shown as expandable questions at the end of the event page. */
+  faq?: FaqGroup[];
   outfitter?: { name: string; text: string; url?: string };
-  info: { title: string; text: string; href?: string }[];
 };
 
 export type TournamentContent = {
@@ -374,16 +378,91 @@ export const eventContent: Record<string, EventContent> = {
         { title: "Parking", text: "Street parking in Old City is tightly limited. Driving attendees should reserve discounted spaces ahead of time via SpotHero or ParkMobile at nearby garages (such as the Ritz Garage on 2nd St or the Bourse Garage on Ranstead St)." },
       ],
     },
+    faq: [
+      {
+        title: "Attending",
+        items: [
+          {
+            question: "Is Eternal Liberty free to attend?",
+            answer: [
+              "Of course! Eternal Liberty Tournaments will never charge a door, spectator, or admission fee just to enter one of our events or tournament weekends.",
+              "Bring your partner, your kids, or your friends to check out our beautiful Hamilton's Hand event hall and watch you compete in one of our main events at no cost. You only need a badge or event registration if you are competing in scheduled tournaments.",
+              "Not playing in the main events? Hamilton's Hand will be open all weekend for retail sales, food & drinks, buying & selling Magic singles, accessories, Pokémon, Yu-Gi-Oh!, Gundam and other TCGs.",
+              "You can also stop by our exclusive vendor PropagandaMTG to trade in your singles for high-end Reserved List staples, pick up a few playmats from GoldSaberTooth, and visit Scott Kirschner and the rest of Artist Alley to get your favorite prints and cards signed.",
+            ],
+          },
+          {
+            question: "What are the hours?",
+            answer: ["Doors and start times for each day are on the event's schedule."],
+            link: { label: "Schedule", href: "#schedule" },
+          },
+        ],
+      },
+      {
+        title: "Venue, location & logistics",
+        items: [
+          {
+            question: "Where is Eternal Liberty taking place?",
+            answer: [
+              "All events take place at Hamilton's Hand (298 Thomas Paine Place) in historic Old City, Philadelphia, PA - just steps away from Independence Hall, the Liberty Bell, boutique hotels, and dozens of world-class restaurants, cafés, and cocktail bars.",
+            ],
+            link: { label: "Venue & map", href: "#venue" },
+          },
+          {
+            question: "Where should we stay and park?",
+            answer: [
+              "We are partnering with two nearby Old City hotels offering discounted group rates within walking distance of Hamilton's Hand, the Wyndham Philadelphia Historic District ($159 + tax/night) and Holiday Inn Express - Penn's Landing ($149 + tax/night), with onsite hotel paid parking and multiple local parking garage options right around the corner. Rooms are limited - book early to lock in your rate!",
+            ],
+            link: { label: "Travel & hotels", href: "#travel" },
+          },
+          {
+            question: "Will food, drinks, cards, and Magic supplies be available on-site?",
+            answer: [
+              "Of course! Hamilton's Hand will be stocked all weekend with cold drinks, coffee, snacks, and essential TCG accessories: sleeves, deck boxes, playmats, dice, binders, & more!",
+              "Countless local food options are listed in our Amenities guide, and we are hosting multiple food trucks just steps outside for a quick bite between rounds.",
+              "Hamilton's Hand features a premium selection of MtG, Pokemon, Yu-Gi-Oh, Gundam and other TCG singles for purchase and trade & our exclusive vendor PropagandaMTG will be on-site all weekend for high-end singles buying & trade-ins.",
+            ],
+            link: { label: "Amenities guide", href: "#amenities" },
+          },
+        ],
+      },
+      {
+        title: "Badges & registration",
+        items: [
+          {
+            question: "Do I need a Weekend Badge to play, or can I register for individual events?",
+            answer: [
+              "Our Weekend Badges offer the best value, guaranteed Main Event spots, and swag. However, single-day pre-registrations are welcome for all Main Events.",
+              "These tournaments are expected to reach capacity & there is no onsite registration available for main events. Weekend badges are your earliest and best way to guarantee your seat.",
+              "On-Demand side events do not require preregistration. A Weekend Badge provides one free entry or you may register onsite.",
+            ],
+            link: { label: "Badges & registration", href: "#badges" },
+          },
+        ],
+      },
+      {
+        title: "Bringing a partner or family",
+        items: [
+          {
+            question: "Want to bring your partner & treat them to an early Valentine's Day weekend in Old City?",
+            answer: [
+              "Check it off the list a week early - Valentine's Day is February 14th! Bringing your partner (or family) along for an Old City weekend is one of the easiest wins you'll ever topdeck. While you're battling, your partner is steps away from some of Philadelphia's best romantic spots, boutique shops, and cultural gems.",
+              "Morning coffee & pastries: start Saturday or Sunday morning together before Round 1 at Old City cafés like Café Ole, Menagerie Coffee, or ICI Macarons & Café — all within a couple blocks of Hamilton's Hand & our host hotels.",
+              "Boutique shopping & art galleries: Old City is famous for its cobblestone streets, independent art galleries along 2nd & 3rd Streets, vintage shops, and local boutiques — perfect for a relaxed afternoon stroll.",
+              "Catch a matinee at Film Society Bourse: right around the corner at 400 Ranstead St (formerly the Ritz at the Bourse), with five screening rooms showing indie, international, and classic films — and validated parking next door at the Bourse Garage.",
+              "Historic Old City & waterfront walks: Independence National Historical Park, Elfreth's Alley (America's oldest residential street), or Spruce Street Harbor / Penn's Landing along the Delaware River.",
+              "Lock in a Valentine's dinner reservation early: Old City is packed with date-night restaurants — including Zahav, Amada, Fork, Buddakan, Positano Coast, and Royal Boucherie. Pro tip: book an 8:30 PM or 9:00 PM reservation so you can wrap up your Swiss rounds (or celebrate a Top 8 run!) and walk straight to dinner.",
+              "Eternal Magic & Eternal Romance - what could be better?",
+            ],
+          },
+        ],
+      },
+    ],
     outfitter: {
       name: "PropagandaMTG",
       text: "Buy, sell and trade high-end Eternal singles all weekend, or book a pre-event selling appointment.",
       url: "https://www.propagandamtg.com/",
     },
-    info: [
-      { title: "Amenities", text: "Old City dining, sightseeing and entertainment near the venue", href: "#amenities" },
-      { title: "FAQ", text: "Attending, badges, food, venue and more", href: "/faq/" },
-      { title: "Proxy Policy", text: "Up to 15 proxies in the Vintage Classic, none in Legacy or Premodern", href: "/proxy-policy/" },
-    ],
   },
 };
 

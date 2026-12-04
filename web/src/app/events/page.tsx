@@ -9,7 +9,7 @@ export default async function EventsPage() {
   const overview = await getEventsOverview();
 
   return (
-    <div className="container" style={{ padding: "64px 24px 24px" }}>
+    <div className="container page">
       <div className="script">Eternal Magic, all year</div>
       <h1 className="h-page">Events</h1>
       <p className="soft" style={{ fontSize: 19, maxWidth: 640, marginTop: 12 }}>

@@ -6,12 +6,13 @@ on:
   push:
     branches: [main]
     paths: ["web/**", ".github/workflows/deploy-web.yml"]
+  # Run on any branch to get a preview at https://<branch>.elt-web.pages.dev (main publishes the live site).
   workflow_dispatch:
   schedule:
     - cron: "17 */3 * * *"
 
 concurrency:
-  group: deploy-web
+  group: deploy-web-${{ github.ref_name }}
   cancel-in-progress: true
 
 env:
@@ -41,7 +42,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Publish
-        run: npx --yes wrangler@4 pages deploy out --project-name "$SITE_PROJECT" --branch main --commit-dirty=true
+        run: npx --yes wrangler@4 pages deploy out --project-name "$SITE_PROJECT" --branch "${GITHUB_REF_NAME//\//-}" --commit-dirty=true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
