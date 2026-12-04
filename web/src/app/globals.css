@@ -90,7 +90,7 @@ img { max-width: 100%; display: block; }
 /* Heroes */
 .hero-home { position: relative; text-align: center; border-bottom: 1px solid var(--line-soft);
   background: linear-gradient(rgba(17,17,17,.55), rgba(17,17,17,.85)), url(/images/independence-hall.jpg) center 35% / cover no-repeat; }
-.hero-home-inner { max-width: 1000px; margin: 0 auto; padding: 56px 24px 52px; }
+.hero-home-inner { max-width: 1000px; margin: 0 auto; padding: 40px 24px 36px; }
 .hero-home h1 { font-size: clamp(44px, 7vw, 80px); line-height: 1; color: var(--gold); margin: 0; }
 .hero-event { border-bottom: 1px solid var(--line-soft);
   background: linear-gradient(90deg, rgba(17,17,17,.94) 30%, rgba(17,17,17,.55)), url(/images/hamiltons-hand.jpg) center / cover no-repeat; }

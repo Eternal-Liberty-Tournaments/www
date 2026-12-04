@@ -22,7 +22,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container" style={{ maxWidth: 1000, padding: "32px 24px 24px" }}>
+      <section className="container" style={{ maxWidth: 1000, padding: "24px 24px 24px" }}>
         {upcoming.length > 0 ? (
           <>
             <div className="script" style={{ textAlign: "center", marginBottom: 12 }}>Upcoming events</div>
