@@ -13,12 +13,12 @@ export default function ProxyPolicyPage() {
         {proxyPolicy.intro.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
       </div>
 
-      <div className="format-rules">
+      <div className="prose">
         {proxyPolicy.formats.map((f) => (
-          <section key={f.format} id={f.format.toLowerCase()} className="card format-rule">
-            <div className="eyebrow">{f.format}</div>
-            <div className="format-rule-text">{f.rule}</div>
-            {f.details?.map((d) => <p key={d.slice(0, 40)} className="soft">{d}</p>)}
+          <section key={f.format} id={f.format.toLowerCase()}>
+            <h2>{f.format}</h2>
+            <p style={{ color: "var(--text)", fontSize: 20 }}>{f.rule}</p>
+            {f.details?.map((d) => <p key={d.slice(0, 40)}>{d}</p>)}
           </section>
         ))}
       </div>

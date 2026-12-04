@@ -1,12 +1,22 @@
 // Pure presentation helpers that turn domain data into what the pages show. Unit-tested.
 import type { Tournament, TournamentStatus } from "@/domain/models";
-import type { ScheduleNote } from "@/content/events";
+import type { AnnouncedMainEvent, ScheduleNote } from "@/content/events";
 import { formatDayTime } from "./format";
 
 const weekdayLong = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const monthShort = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-export type ScheduleItem = { time: string; label: string; tournamentId?: string; sortKey: string };
+export type ScheduleItem = {
+  time: string;
+  label: string;
+  /** Set when the platform knows this tournament: links to its page on our site. */
+  tournamentId?: string;
+  /** Main events: where to register. */
+  registerUrl?: string;
+  detail?: string;
+  isMainEvent?: boolean;
+  sortKey: string;
+};
 export type ScheduleDay = { date: string; title: string; items: ScheduleItem[] };
 
 /** "2027-02-06" -> "Saturday, Feb 6" (venue-local date, no time zone math). */
@@ -24,16 +34,30 @@ function minutes(time12: string): number {
   return ((h % 12) + (ampm === "PM" ? 12 : 0)) * 60 + m;
 }
 
-/** Day-by-day schedule: platform tournaments + editorial notes (e.g. on-demand pods), sorted by time. */
-export function buildSchedule(tournaments: Tournament[], notes: ScheduleNote[]): ScheduleDay[] {
+const registerUrlFor = (tournamentId: string) => `https://topdeck.gg/event/${tournamentId}`;
+
+/**
+ * Day-by-day schedule: platform tournaments, ELT-announced main events the platform doesn't list yet, and editorial
+ * notes (e.g. on-demand pods), sorted by time.
+ */
+export function buildSchedule(tournaments: Tournament[], notes: ScheduleNote[], announced: AnnouncedMainEvent[] = []): ScheduleDay[] {
   const byDay = new Map<string, ScheduleItem[]>();
   const add = (date: string, item: ScheduleItem) => byDay.set(date, [...(byDay.get(date) ?? []), item]);
 
+  const key = (time: string) => String(minutes(time)).padStart(4, "0");
   for (const t of tournaments) {
     const time = timeOf(t.startsAt);
-    add(t.startsAt.slice(0, 10), { time, label: t.name, tournamentId: t.id, sortKey: String(minutes(time)).padStart(4, "0") });
+    const info = announced.find((a) => a.tournamentId === t.id);
+    add(t.startsAt.slice(0, 10), {
+      time, label: t.name, tournamentId: t.id, isMainEvent: t.isMainEvent, detail: info?.summary,
+      registerUrl: t.isMainEvent ? (info?.registerUrl ?? registerUrlFor(t.id)) : undefined, sortKey: key(time),
+    });
   }
-  for (const n of notes) add(n.day, { time: n.time, label: n.label, sortKey: String(minutes(n.time)).padStart(4, "0") });
+  for (const a of announced) {
+    if (tournaments.some((t) => t.id === a.tournamentId)) continue;
+    add(a.day, { time: a.time, label: a.name, isMainEvent: true, detail: a.summary, registerUrl: a.registerUrl, sortKey: key(a.time) });
+  }
+  for (const n of notes) add(n.day, { time: n.time, label: n.label, sortKey: key(n.time) });
 
   return [...byDay.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
@@ -76,4 +100,37 @@ export function availableActions(status: TournamentStatus): TournamentAction[] {
     { label: "Drop from event", how: "Online", state: pick("available", "available", "closed") },
     { label: "Top 8 decklists", how: "Posted when the event ends", state: done ? "available" : "notYet" },
   ];
+}
+
+/** Main events to show for registration: live platform data when available, otherwise what ELT announced. */
+export type MainEventCard = {
+  key: string;
+  name: string;
+  format: string;
+  when: string;
+  fee: string | null;
+  cap: number | null;
+  summary: string | null;
+  registerUrl: string;
+  tournamentId: string | null;
+  registeredCount: number | null;
+  sortKey: string;
+};
+
+export function mainEventCards(tournaments: Tournament[], announced: AnnouncedMainEvent[], formatFee: (cents: number | null) => string | null): MainEventCard[] {
+  const live: MainEventCard[] = tournaments.filter((t) => t.isMainEvent).map((t) => {
+    const info = announced.find((a) => a.tournamentId === t.id);
+    return {
+      key: t.id, name: t.name, format: t.format, when: `${formatDayTitle(t.startsAt.slice(0, 10))} · ${timeOf(t.startsAt)}`,
+      fee: formatFee(t.entryFeeCents) ?? info?.fee ?? null, cap: t.playerCap ?? info?.cap ?? null, summary: info?.summary ?? null,
+      registerUrl: info?.registerUrl ?? registerUrlFor(t.id), tournamentId: t.id, registeredCount: t.registeredCount,
+      sortKey: `${t.startsAt.slice(0, 10)} ${String(minutes(timeOf(t.startsAt))).padStart(4, "0")}`,
+    };
+  });
+  const pending: MainEventCard[] = announced.filter((a) => !tournaments.some((t) => t.id === a.tournamentId)).map((a) => ({
+    key: a.tournamentId, name: a.name, format: a.format, when: `${formatDayTitle(a.day)} · ${a.time}`, fee: a.fee, cap: a.cap ?? null,
+    summary: a.summary, registerUrl: a.registerUrl, tournamentId: null, registeredCount: null,
+    sortKey: `${a.day} ${String(minutes(a.time)).padStart(4, "0")}`,
+  }));
+  return [...live, ...pending].sort((x, y) => x.sortKey.localeCompare(y.sortKey));
 }
