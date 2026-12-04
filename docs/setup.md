@@ -50,6 +50,8 @@ Logs: `fly logs --app eternal-liberty-api`.
 4. Make sure the TopDeck account that owns the API key is staff on every ELT tournament (owner already is).
 
 ### 4. Custom domain for the API
+The DNS part is done by whoever manages the IONOS domain: send them [`docs/dns-setup.md`](dns-setup.md).
+
 ```bash
 fly certs add api.eternal-liberty.com --app eternal-liberty-api
 ```
