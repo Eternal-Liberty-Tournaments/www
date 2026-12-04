@@ -1,0 +1,47 @@
+name: Deploy website
+
+# The site is a static export: event data is baked in at build time (live tournament status and notes
+# load in the browser). Rebuild on web changes, on demand, and every 3 hours so registration counts stay fresh.
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/deploy-web.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */3 * * *"
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: true
+
+env:
+  # Hosting project name (the preview address is https://<name>.pages.dev).
+  SITE_PROJECT: elt-web
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm test
+      - run: npm run build
+        env:
+          # Switch to https://api.eternal-liberty.com once its DNS records are live.
+          NEXT_PUBLIC_API_URL: https://elt-api.fly.dev
+      - name: Create the hosting project on first run
+        run: npx --yes wrangler@4 pages project create "$SITE_PROJECT" --production-branch main || true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Publish
+        run: npx --yes wrangler@4 pages deploy out --project-name "$SITE_PROJECT" --branch main --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
