@@ -8,7 +8,7 @@ In `web/`, run `npm install` once to create `package-lock.json` and commit it.
 ## 1. Database — Postgres (currently hosted on Supabase)
 The code only needs a Postgres connection string, so any host works.
 1. Create a Postgres database in **US East** (close to the backend's `iad` region).
-2. Run `database/migrations/0001_init.sql` (creates tables + seeds Philadelphia 2027).
+2. Run `db/migrations/0001_init.sql` (creates tables + seeds Philadelphia 2027).
 3. Copy the JDBC connection string, user and password. If the host offers pooling, use **session** mode,
    not transaction mode: JDBC prepared statements break on it.
    (Supabase: Project Settings → Database → Session pooler.)
@@ -24,14 +24,14 @@ fly secrets set \
   DATABASE_USER=postgres \
   DATABASE_PASSWORD=... \
   ADMIN_TOKEN=$(openssl rand -hex 24)
-./gradlew :server:buildFatJar && fly deploy
+./gradlew :backend:buildFatJar && fly deploy
 fly certs add api.eternal-liberty.com
 ```
 Push: `fly secrets set PUSH_CREDENTIALS_PATH=/app/push-credentials.json` and mount or bake the service
 account file securely (simplest: store the JSON in a secret and write it to disk at startup — TODO).
 
 GitHub auto-deploy: create a token with `fly tokens create deploy`, add it as the `FLY_API_TOKEN`
-repository secret. Pushes to `main` that touch `server/`, `core/domain/` or `core/contract/` then deploy automatically.
+repository secret. Pushes to `main` that touch `backend/`, `shared/domain/` or `shared/contract/` then deploy automatically.
 
 ## 3. TopDeck.gg
 1. Get an API key at https://topdeck.gg/developers.
@@ -53,6 +53,6 @@ repository secret. Pushes to `main` that touch `server/`, `core/domain/` or `cor
 - **Leave MX records alone** so email keeps working.
 
 ## 6. Apps
-- Android: open in Android Studio, run `composeApp`. Add `google-services.json` for FCM (not committed).
-- iOS: see `iosApp/README.md`.
-- To test against a local server, change `ApiConfig()` in `composeApp/.../di/AppModules.kt` to `ApiConfig("http://10.0.2.2:8080")` (Android emulator).
+- Android: open in Android Studio, run `mobile/composeApp`. Add `google-services.json` for FCM (not committed).
+- iOS: see `mobile/iosApp/README.md`.
+- To test against a local server, change `ApiConfig()` in `mobile/composeApp/.../di/AppModules.kt` to `ApiConfig("http://10.0.2.2:8080")` (Android emulator).

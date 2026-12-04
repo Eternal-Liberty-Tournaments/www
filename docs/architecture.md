@@ -19,24 +19,24 @@ Clean Architecture everywhere: **dependencies point inward**. Inner layers never
 
 | Module | Layer | May depend on |
 |---|---|---|
-| `core/domain` | Domain: entities, `Outcome`/`DomainError`, repository interfaces, use cases | Kotlin stdlib, coroutines, kotlinx-datetime |
-| `core/contract` | API wire format: `@Serializable` DTOs + domain↔DTO mappers | `core/domain`, kotlinx-serialization |
-| `core/data` | Client data: repositories over our REST API + SSE | `core/domain`, `core/contract`, Ktor client |
-| `composeApp` | Presentation (Android + iOS) and DI | `core/domain`, `core/data` |
-| `server` | HTTP → application (use cases) → ports → adapters | `core/domain`, `core/contract` |
+| `shared/domain` | Domain: entities, `Outcome`/`DomainError`, repository interfaces, use cases | Kotlin stdlib, coroutines, kotlinx-datetime |
+| `shared/contract` | API wire format: `@Serializable` DTOs + domain↔DTO mappers | `shared/domain`, kotlinx-serialization |
+| `shared/data` | Client data: repositories over our REST API + SSE | `shared/domain`, `shared/contract`, Ktor client |
+| `mobile/composeApp` | Presentation (Android + iOS) and DI | `shared/domain`, `shared/data` |
+| `backend` | HTTP → application (use cases) → ports → adapters | `shared/domain`, `shared/contract` |
 | `web` | Next.js: `domain/` → `data/` → `features/` + `app/` routes | (TypeScript mirror of the above) |
 
-Repository interfaces live in `core/domain` and are implemented **twice**: over HTTP in `core/data`
-(apps) and over Postgres/TopDeck in `server/adapter` (backend). Same contract, different infrastructure.
+Repository interfaces live in `shared/domain` and are implemented **twice**: over HTTP in `shared/data`
+(apps) and over Postgres/TopDeck in `backend/adapter` (backend). Same contract, different infrastructure.
 
 ### Vendor isolation
 Third-party products appear only in adapters, behind an interface:
 
 | Vendor | Interface (port) | Adapter |
 |---|---|---|
-| TopDeck (tournament platform) | `TournamentRepository`, `IncomingPlatformEvent` | `server/adapter/topdeck/` |
-| Postgres host | `EventRepository`, `NoteRepository`, `PlatformEventStore` | `server/adapter/persistence/` |
-| Firebase Cloud Messaging | `PushNotifier` | `server/adapter/push/` |
+| TopDeck (tournament platform) | `TournamentRepository`, `IncomingPlatformEvent` | `backend/adapter/topdeck/` |
+| Postgres host | `EventRepository`, `NoteRepository`, `PlatformEventStore` | `backend/adapter/persistence/` |
+| Firebase Cloud Messaging | `PushNotifier` | `backend/adapter/push/` |
 | Hosting (Fly.io, Cloudflare) | — config files only (`fly.toml`, Pages settings) | — |
 
 Swapping a vendor = writing one new adapter and changing the composition root (`Application.kt`,

@@ -17,11 +17,13 @@ dependencyResolutionManagement {
     }
 }
 
-// Shared core (pure Kotlin Multiplatform: JVM + iOS). See docs/architecture.md for the dependency rules.
-include(":core:domain")    // entities, errors, repository interfaces, use cases — no frameworks
-include(":core:contract")  // API wire format (@Serializable DTOs) shared by server and clients
-include(":core:data")      // client-side repository implementations over HTTP + SSE
+// shared/: pure Kotlin Multiplatform (JVM + iOS), used by backend/ and mobile/. See docs/architecture.md.
+include(":shared:domain")      // entities, errors, repository interfaces, use cases — no frameworks
+include(":shared:contract")    // API wire format (@Serializable DTOs) used by backend and clients
+include(":shared:data")        // client-side repository implementations over HTTP + SSE
 
-// Apps
-include(":composeApp")     // Android + iOS UI (presentation layer)
-include(":server")         // Ktor backend
+// backend/: Ktor server
+include(":backend")
+
+// mobile/: Android + iOS app (presentation layer). The Xcode wrapper lives in mobile/iosApp.
+include(":mobile:composeApp")
