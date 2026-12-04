@@ -22,7 +22,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="container" style={{ maxWidth: 1000, padding: "24px 24px 24px" }}>
+      <section className="container" style={{ maxWidth: 1000, paddingTop: 24, paddingBottom: 24 }}>
         {upcoming.length > 0 ? (
           <>
             <div className="script" style={{ textAlign: "center", marginBottom: 12 }}>Upcoming events</div>
@@ -44,7 +44,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section id="why" className="container" style={{ padding: "56px 24px 32px" }}>
+      <section id="why" className="container" style={{ paddingTop: 56, paddingBottom: 32 }}>
         <p style={{ textAlign: "center", fontSize: 30, lineHeight: 1.4, maxWidth: 860, margin: "0 auto 48px" }}>
           George Washington <strong style={{ color: "var(--gold)" }}>never</strong> told a lie,{" "}
           <strong style={{ color: "var(--gold)" }}>and neither do our payouts.</strong>

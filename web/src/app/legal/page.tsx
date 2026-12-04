@@ -21,7 +21,7 @@ function LegalDoc({ doc, id }: { doc: LegalDocument; id: string }) {
 
 export default function LegalPage() {
   return (
-    <div className="container" style={{ padding: "64px 24px 24px" }}>
+    <div className="container page">
       <h1 className="h-page">Legal Notice &amp; Privacy Policy</h1>
       <LegalDoc doc={legalNotice} id="legal" />
       <LegalDoc doc={privacyPolicy} id="privacy" />

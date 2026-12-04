@@ -25,6 +25,7 @@ img { max-width: 100%; display: block; }
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 /* Vertical only, so .container keeps its side padding. */
 .section { padding-top: 64px; padding-bottom: 16px; }
+.page { padding-top: 64px; padding-bottom: 24px; }
 .script { font-family: var(--font-script), cursive; color: var(--gold); font-size: 36px; line-height: 1.2; }
 .eyebrow { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
 .muted { color: var(--muted); }
@@ -278,7 +279,9 @@ section[id] { scroll-margin-top: 24px; }
   .hero-event h1 { font-size: 40px; }
   .hero-event .script { font-size: 28px !important; }
   .h-section { font-size: 30px; }
-  .h-page { font-size: 38px; }
+  .h-page { font-size: 34px; }
+  .page { padding-top: 36px; }
+  .section { padding-top: 44px; }
   .card { padding: 18px; }
   .meta { gap: 14px 22px; font-size: 16px; }
   .footer-brand img { width: 52px; height: 52px; }

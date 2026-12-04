@@ -6,7 +6,7 @@ export const metadata = { title: "About · Eternal Liberty" };
 export default function AboutPage() {
   return (
     <>
-      <section className="container" style={{ padding: "64px 24px 24px" }}>
+      <section className="container page">
         <div className="script">About us</div>
         <h1 className="h-page" style={{ maxWidth: 900 }}>{about.heading}</h1>
         <div className="prose" style={{ marginTop: 24 }}>
