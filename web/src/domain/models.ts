@@ -1,5 +1,5 @@
 // Domain layer: plain types and rules. No React, no fetch, no Next.js imports.
-// Mirrors core:domain in Kotlin so the web and apps speak the same language.
+// Mirrors shared:domain in Kotlin so the web and apps speak the same language.
 
 export type TournamentStatus = "NotStarted" | "CheckIn" | "InProgress" | "Finished";
 

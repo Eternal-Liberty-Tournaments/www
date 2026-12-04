@@ -23,8 +23,8 @@ local.properties
 .DS_Store
 
 # iOS / Xcode
-iosApp/**/xcuserdata/
-iosApp/build/
+mobile/iosApp/**/xcuserdata/
+mobile/iosApp/build/
 *.xcworkspace/xcuserdata/
 Pods/
 

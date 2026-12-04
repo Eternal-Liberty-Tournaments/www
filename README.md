@@ -5,23 +5,23 @@ Built with Clean Architecture: see [`docs/architecture.md`](docs/architecture.md
 
 | Folder | What | Stack | Deploys to |
 |---|---|---|---|
-| `core/domain/` | Entities, repository interfaces, use cases (no frameworks) | Kotlin Multiplatform | — |
-| `core/contract/` | API wire format shared by server and clients | KMP + kotlinx-serialization | — |
-| `core/data/` | Client repositories over our REST API + live updates (SSE) | KMP + Ktor client | — |
-| `composeApp/` | Android + iOS app (ViewModels, screens, DI, navigation) | Compose Multiplatform | Play Store / App Store |
-| `iosApp/` | Xcode wrapper for the iOS app | Swift | App Store |
-| `server/` | Backend: tournament webhooks, REST API, live updates, push | Ktor | Fly.io |
 | `web/` | Public website (static export + live widgets) | Next.js | Cloudflare Pages |
-| `database/` | Schema (SQL migrations) | Postgres | Any Postgres host |
+| `db/` | Schema (SQL migrations) | Postgres | Any Postgres host |
+| `backend/` | Tournament webhooks, REST API, live updates, push | Ktor | Fly.io |
+| `mobile/composeApp/` | Android + iOS app (ViewModels, screens, DI, navigation) | Compose Multiplatform | Play Store / App Store |
+| `mobile/iosApp/` | Xcode wrapper for the iOS app | Swift | App Store |
+| `shared/domain/` | Entities, repository interfaces, use cases (no frameworks) | Kotlin Multiplatform | used by backend + mobile |
+| `shared/contract/` | API wire format shared by backend and clients | KMP + kotlinx-serialization | used by backend + mobile |
+| `shared/data/` | Client repositories over our REST API + live updates (SSE) | KMP + Ktor client | used by mobile |
 | `docs/` | Architecture and setup notes | — | — |
 
 ```
-TopDeck ──webhooks──► server (Ktor) ◄──► Postgres
+TopDeck ──webhooks──► backend (Ktor) ◄──► Postgres (db/)
                         │   ▲
            SSE + REST   │   │ REST
                         ▼   │
-          web (Next.js)       composeApp (Android / iOS)
-                 └── both use the same domain rules (core/domain, mirrored in web/src/domain)
+          web (Next.js)       mobile (Android / iOS)
+                 └── all use the same domain rules (shared/domain, mirrored in web/src/domain)
 ```
 
 ## Getting started
@@ -41,19 +41,19 @@ Then open the project in Android Studio and bump versions in `gradle/libs.versio
 
 ### Run things locally
 ```bash
-./gradlew :server:run                 # backend on http://localhost:8080
-./gradlew :composeApp:installDebug    # Android app (opens on a Hello screen)
+./gradlew :backend:run                 # backend on http://localhost:8080
+./gradlew :mobile:composeApp:installDebug    # Android app (opens on a Hello screen)
 cd web && npm install && npm run dev  # website on http://localhost:3000 — try /hello first
 ```
 
 Both hello-world screens work without the backend:
-- **App:** the Hello screen (`composeApp/.../feature/hello`) shows a platform greeting and a tap counter.
+- **App:** the Hello screen (`mobile/composeApp/.../feature/hello`) shows a platform greeting and a tap counter.
   "Show events" then calls the backend.
 - **Website:** http://localhost:3000/hello shows a build-time timestamp and a tap counter driven by a view-model hook.
 
 ### Tests
 ```bash
-./gradlew :core:domain:jvmTest :core:contract:jvmTest :core:data:jvmTest :server:test :composeApp:testDebugUnitTest
+./gradlew :shared:domain:jvmTest :shared:contract:jvmTest :shared:data:jvmTest :backend:test :mobile:composeApp:testDebugUnitTest
 cd web && npm test && npm run typecheck
 ```
 

@@ -1,4 +1,4 @@
-// Wire format of our API. MUST match core/contract/.../Dtos.kt (the Kotlin tests lock the JSON shape).
+// Wire format of our API. MUST match shared/contract/.../Dtos.kt (the Kotlin tests lock the JSON shape).
 
 export type TournamentDto = {
   id: string;

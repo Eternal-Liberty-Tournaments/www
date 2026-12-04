@@ -1,0 +1,105 @@
+package com.eternalliberty.backend
+
+import com.eternalliberty.shared.contract.ContractJson
+import com.eternalliberty.shared.domain.usecase.GetEventDetailUseCase
+import com.eternalliberty.shared.domain.usecase.GetEventsUseCase
+import com.eternalliberty.shared.domain.usecase.ObserveTournamentLiveUseCase
+import com.eternalliberty.backend.adapter.live.InMemoryLiveBroadcaster
+import com.eternalliberty.backend.adapter.persistence.PostgresDatabase
+import com.eternalliberty.backend.adapter.persistence.PostgresEventRepository
+import com.eternalliberty.backend.adapter.persistence.PostgresNoteRepository
+import com.eternalliberty.backend.adapter.persistence.PostgresPlatformEventStore
+import com.eternalliberty.backend.adapter.push.FcmPushNotifier
+import com.eternalliberty.backend.adapter.push.LoggingPushNotifier
+import com.eternalliberty.backend.adapter.topdeck.TopDeckSignatureVerifier
+import com.eternalliberty.backend.adapter.topdeck.TopDeckTournamentRepository
+import com.eternalliberty.backend.adapter.topdeck.TopDeckWebhookMapper
+import com.eternalliberty.backend.application.usecase.HandlePlatformEventUseCase
+import com.eternalliberty.backend.application.usecase.PostNoteUseCase
+import com.eternalliberty.backend.config.AppConfig
+import com.eternalliberty.backend.http.apiRoutes
+import com.eternalliberty.backend.http.liveRoutes
+import com.eternalliberty.backend.http.topDeckWebhookRoutes
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationStopped
+import io.ktor.server.application.install
+import io.ktor.server.engine.embeddedServer
+import io.ktor.server.netty.Netty
+import io.ktor.server.plugins.calllogging.CallLogging
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.cors.routing.CORS
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
+import io.ktor.server.routing.routing
+import io.ktor.server.sse.SSE
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+
+fun main() {
+    val config = AppConfig.fromEnv()
+    embeddedServer(Netty, port = config.port, host = "0.0.0.0") { module(config) }.start(wait = true)
+}
+
+fun Application.module(config: AppConfig) {
+    installPlugins(config)
+
+    // --- Composition root: the only place that knows concrete implementations ---------------
+    val db = PostgresDatabase(config)
+    val broadcaster = InMemoryLiveBroadcaster()
+    val push = config.pushCredentialsPath?.let(::FcmPushNotifier) ?: LoggingPushNotifier()
+
+    val events = PostgresEventRepository(db)
+    val notes = PostgresNoteRepository(db)
+    val tournaments = TopDeckTournamentRepository(config.topDeckApiKey, broadcaster)
+    val platformEvents = PostgresPlatformEventStore(db)
+
+    val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    monitor.subscribe(ApplicationStopped) { background.cancel() }
+
+    routing {
+        get("/health") { call.respondText("ok") }
+        apiRoutes(
+            getEvents = GetEventsUseCase(events),
+            getEventDetail = GetEventDetailUseCase(events),
+            tournaments = tournaments,
+            notes = notes,
+            postNote = PostNoteUseCase(notes, broadcaster, push),
+            adminToken = config.adminToken,
+        )
+        liveRoutes(ObserveTournamentLiveUseCase(tournaments))
+        topDeckWebhookRoutes(
+            verifier = TopDeckSignatureVerifier(config.topDeckWebhookSecret),
+            mapper = TopDeckWebhookMapper(),
+            handlePlatformEvent = HandlePlatformEventUseCase(platformEvents, broadcaster, push),
+            background = background,
+        )
+    }
+}
+
+private fun Application.installPlugins(config: AppConfig) {
+    install(ContentNegotiation) { json(ContractJson) }
+    install(CallLogging)
+    install(SSE)
+    install(CORS) {
+        val host = config.webOrigin.removePrefix("https://").removePrefix("http://")
+        allowHost(host, schemes = listOf("http", "https"))
+        if (!host.startsWith("localhost")) allowHost("www.$host", schemes = listOf("https"))
+        allowMethod(HttpMethod.Get)
+        allowMethod(HttpMethod.Post)
+        allowHeader(HttpHeaders.ContentType)
+        allowHeader(HttpHeaders.Authorization)
+    }
+    install(StatusPages) {
+        exception<Throwable> { call, cause ->
+            call.application.environment.log.error("Unhandled error", cause)
+            call.respondText("Internal error", status = HttpStatusCode.InternalServerError)
+        }
+    }
+}

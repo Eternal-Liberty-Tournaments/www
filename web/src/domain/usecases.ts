@@ -2,7 +2,7 @@ import type { Event, Outcome } from "./models";
 import { isUpcoming } from "./models";
 import type { EventRepository } from "./repositories";
 
-// Use cases: one function per business operation. Same rules as core:domain in Kotlin.
+// Use cases: one function per business operation. Same rules as shared:domain in Kotlin.
 
 export type EventsOverview = { upcoming: Event[]; past: Event[] };
 
