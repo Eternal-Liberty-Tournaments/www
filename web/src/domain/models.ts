@@ -47,3 +47,15 @@ export type DomainError = "network" | "notFound" | "unauthorized" | "unknown";
 export type Outcome<T> = { ok: true; value: T } | { ok: false; error: DomainError };
 
 export const isUpcoming = (event: Event, today: string): boolean => event.endDate >= today;
+
+export type AccountRole = "admin";
+
+/** The signed-in person. Sign-in providers are listed by id ("google", "topdeck"). */
+export type Profile = {
+  userId: string;
+  displayName: string;
+  email: string | null;
+  avatarUrl: string | null;
+  roles: AccountRole[];
+  linkedProviders: string[];
+};

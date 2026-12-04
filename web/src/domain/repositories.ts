@@ -1,4 +1,4 @@
-import type { Event, LiveUpdate, Note, Outcome } from "./models";
+import type { Event, LiveUpdate, Note, Outcome, Profile } from "./models";
 
 // Ports: the domain says WHAT it needs; src/data decides HOW (HTTP, SSE, fakes in tests).
 
@@ -22,4 +22,24 @@ export interface LiveUpdateSource {
       onError: () => void;
     },
   ): Unsubscribe;
+}
+
+/** Sign-in and the signed-in person's own account. Session tokens are handled by the caller. */
+export interface AccountRepository {
+  /** Providers that can be used right now ("google", …). */
+  getProviders(): Promise<Outcome<string[]>>;
+  /** Address to send the browser to; the provider brings it back to `returnTo` with ?login_code= or ?login_error=. */
+  signInUrl(provider: string, returnTo: string): string;
+  exchangeLoginCode(code: string): Promise<Outcome<{ token: string; profile: Profile }>>;
+  getProfile(token: string): Promise<Outcome<Profile>>;
+  updateDisplayName(token: string, displayName: string): Promise<Outcome<Profile>>;
+  signOut(token: string): Promise<Outcome<void>>;
+  deleteAccount(token: string): Promise<Outcome<void>>;
+}
+
+/** Where the session token is kept between visits. */
+export interface SessionStore {
+  read(): string | null;
+  write(token: string): void;
+  clear(): void;
 }

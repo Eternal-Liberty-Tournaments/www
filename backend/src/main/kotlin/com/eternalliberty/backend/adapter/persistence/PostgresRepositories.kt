@@ -18,7 +18,7 @@ import java.util.UUID
 private val log = LoggerFactory.getLogger("Persistence")
 
 /** Database failures become domain errors; the caller never sees SQLException. */
-private suspend fun <T> dbCall(block: suspend () -> T): Outcome<T> = try {
+internal suspend fun <T> dbCall(block: suspend () -> T): Outcome<T> = try {
     Outcome.Success(block())
 } catch (e: CancellationException) {
     throw e

@@ -1,5 +1,5 @@
-import type { Event, LiveUpdate, Note, Tournament, TournamentStatus } from "@/domain/models";
-import type { EventDto, LiveUpdateDto, NoteDto, TournamentDto } from "./contract";
+import type { AccountRole, Event, LiveUpdate, Note, Profile, Tournament, TournamentStatus } from "@/domain/models";
+import type { EventDto, LiveUpdateDto, NoteDto, ProfileDto, TournamentDto } from "./contract";
 
 const statuses: TournamentStatus[] = ["NotStarted", "CheckIn", "InProgress", "Finished"];
 
@@ -48,3 +48,14 @@ export function toLiveUpdate(dto: LiveUpdateDto): LiveUpdate {
     case "note.posted": return { kind: "notePosted", tournamentId: id, note: toNote(dto.note) };
   }
 }
+
+const roles: AccountRole[] = ["admin"];
+
+export const toProfile = (dto: ProfileDto): Profile => ({
+  userId: dto.userId,
+  displayName: dto.displayName,
+  email: dto.email ?? null,
+  avatarUrl: dto.avatarUrl ?? null,
+  roles: (dto.roles ?? []).flatMap((r) => roles.filter((known) => known === r)),
+  linkedProviders: dto.linkedProviders ?? [],
+});

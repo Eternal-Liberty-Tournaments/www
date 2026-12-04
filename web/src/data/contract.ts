@@ -35,3 +35,14 @@ export type LiveUpdateDto =
   | { type: "registration.changed"; tournamentId: string; registeredCount?: number }
   | { type: "tournament.finished"; tournamentId: string }
   | { type: "note.posted"; tournamentId: string; note: NoteDto };
+
+export type ProfileDto = {
+  userId: string;
+  displayName: string;
+  email?: string;
+  avatarUrl?: string;
+  roles?: string[];
+  linkedProviders?: string[];
+};
+
+export type SessionDto = { token: string; profile: ProfileDto };

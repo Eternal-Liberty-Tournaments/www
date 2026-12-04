@@ -76,3 +76,25 @@ sealed interface LiveUpdateDto {
     @Serializable @SerialName("note.posted")
     data class NotePosted(override val tournamentId: String, val note: NoteDto) : LiveUpdateDto
 }
+
+// --- Accounts -----------------------------------------------------------------------------------
+
+@Serializable
+data class ProfileDto(
+    val userId: String,
+    val displayName: String,
+    val email: String? = null,
+    val avatarUrl: String? = null,
+    val roles: List<String> = emptyList(),      // "admin"
+    val linkedProviders: List<String> = emptyList(),
+)
+
+/** After a provider sign-in, the site or app trades the one-time login code for a session. */
+@Serializable
+data class LoginCodeRequest(val code: String)
+
+@Serializable
+data class SessionDto(val token: String, val profile: ProfileDto)
+
+@Serializable
+data class UpdateProfileRequest(val displayName: String)

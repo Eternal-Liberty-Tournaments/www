@@ -6,7 +6,7 @@
 |---|---|---|
 | `FLY_API_TOKEN` | GitHub → repo Settings → Secrets and variables → Actions | the backend deploy workflow |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → repo Settings → Secrets and variables → Actions | the website deploy workflow |
-| `TOPDECK_API_KEY`, `TOPDECK_WEBHOOK_SECRET`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `ADMIN_TOKEN` | Fly.io app secrets (`fly secrets set …`) | the backend at runtime |
+| `TOPDECK_API_KEY`, `TOPDECK_WEBHOOK_SECRET`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `ADMIN_TOKEN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Fly.io app secrets (`fly secrets set …`) | the backend at runtime |
 
 Rules: never commit secrets (`.env` is gitignored), never paste them in chats or issues, rotate any secret that leaks.
 
@@ -76,6 +76,28 @@ event data stays fresh.
 The backend's `WEB_ORIGINS` (in `fly.toml`) must list the site's address for live updates. Going live on
 `www.eternal-liberty.com` later: add it as a custom domain on the Pages project, then a CNAME `www` →
 `elt-web.pages.dev` in IONOS, and forward the bare domain to `www`.
+
+### 6. Sign-in (Google)
+Sign-in stays hidden until a provider is configured (`GET /auth/providers` returns `[]`).
+
+1. Google Cloud Console → project `eternal-liberty` → **Google Auth Platform**: app name, support email, audience
+   External, scopes `openid`, `email`, `profile`. Add testers while in Testing; **Publish app** when ready.
+2. **Clients → Create client → Web application**, redirect URIs `https://elt-api.fly.dev/auth/google/callback` and
+   `https://api.eternal-liberty.com/auth/google/callback`.
+3. `fly secrets set --app elt-api GOOGLE_CLIENT_ID='…' GOOGLE_CLIENT_SECRET='…'`
+4. Run `db/migrations/0003_accounts.sql`.
+5. `PUBLIC_URL` in `fly.toml` must be the API address the redirect URIs use. Sign-in may only return to `WEB_ORIGINS`
+   (and the apps' `eternalliberty:` scheme).
+
+Make someone an admin after they've signed in once (SQL Editor):
+```sql
+insert into user_roles (user_id, role)
+select user_id, 'admin' from user_identities where provider = 'google' and email = 'name@example.com';
+```
+
+How it works: the provider proves who the person is; we keep our own user (`users`) linked to the provider's permanent
+id (`user_identities`), then issue our own session token (stored hashed in `sessions`). The site keeps it in
+localStorage and sends `Authorization: Bearer …`. See `SignInUseCases`.
 
 ## Managing events
 - **New event**: insert a row in `events` (slug, name, venue, city, start/end date, registration URL).
