@@ -30,3 +30,7 @@ primary_region = "iad" # Ashburn, VA — close to Philadelphia; keep the databas
 [[vm]]
   size = "shared-cpu-1x"
   memory = "512mb"
+
+# Run exactly ONE machine: live updates fan out in memory (InMemoryLiveBroadcaster), so a webhook and the
+# browsers listening for it must reach the same machine. Deploys use `--ha=false` so Fly doesn't add a standby.
+# To scale out later, implement LiveBroadcaster over Postgres LISTEN/NOTIFY first.
