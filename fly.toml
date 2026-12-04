@@ -1,0 +1,30 @@
+# Fly.io config for the Ktor backend. Lives at the repo root; the image packages the jar built from server/.
+# First time: `fly launch --no-deploy` (keep this file), then set secrets (see docs/setup.md), then `fly deploy`.
+app = "eternal-liberty-api"
+primary_region = "iad" # Ashburn, VA — close to Philadelphia; keep the database in US East too
+
+[build]
+  dockerfile = "server/Dockerfile"
+
+[env]
+  PORT = "8080"
+  WEB_ORIGIN = "https://eternal-liberty.com"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Always on: TopDeck webhooks must get a reply within 10 seconds, so no cold starts.
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

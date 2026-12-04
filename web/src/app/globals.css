@@ -1,0 +1,30 @@
+/* Colors and type from the Eternal Liberty design mockup */
+:root {
+  --bg: #111111;
+  --panel: #1a1816;
+  --line: #3a342b;
+  --gold: #c8a97e;
+  --gold-hover: #e3c9a0;
+  --text: #f2eee7;
+  --muted: #a8a196;
+  --live: #9ccb9a;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font-family: var(--font-serif), Georgia, serif; }
+a { color: var(--gold); text-decoration: none; }
+a:hover { color: var(--gold-hover); }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.script { font-family: var(--font-script), cursive; color: var(--gold); }
+.muted { color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); padding: 24px; }
+.btn { display: inline-block; background: var(--gold); color: var(--bg); padding: 13px 22px; font: inherit; font-weight: 700; border: 0; cursor: pointer; }
+.btn:hover { color: var(--bg); background: var(--gold-hover); }
+
+.nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px; max-width: 1200px; margin: 0 auto; }
+.nav-links { display: flex; gap: 32px; font-size: 18px; }
+.nav-links a { color: var(--text); }
+header.site { border-bottom: 1px solid #2c2a26; }
+footer.site { border-top: 1px solid #2c2a26; background: #0b0b0b; color: var(--muted); padding: 32px 0; margin-top: 80px; font-size: 15px; }

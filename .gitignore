@@ -1,0 +1,36 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+google-services.json
+GoogleService-Info.plist
+firebase-service-account*.json
+push-credentials*.json
+
+# Gradle / Kotlin
+.gradle/
+build/
+.kotlin/
+local.properties
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# iOS / Xcode
+iosApp/**/xcuserdata/
+iosApp/build/
+*.xcworkspace/xcuserdata/
+Pods/
+
+# Node / web
+node_modules/
+web/dist/
+web/.astro/
+npm-debug.log*
+
