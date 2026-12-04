@@ -59,7 +59,7 @@ The DNS part is done by whoever manages the IONOS domain: send them [`docs/dns-s
 fly certs add api.eternal-liberty.com --app elt-api
 ```
 In IONOS → Domains & SSL → `eternal-liberty.com` → DNS → add the record Fly shows
-(usually CNAME `api` → `elt-api.fly.dev`). **Don't change MX or other existing records.**
+(A `api` → `66.241.125.216`, AAAA `api` → `2a09:8280:1::23c:1348:0`; see `docs/dns-setup.md`). **Don't change MX or other existing records.**
 `fly certs check api.eternal-liberty.com` until it's issued, then switch the TopDeck webhook URL to
 `https://api.eternal-liberty.com/webhooks/topdeck`.
 
