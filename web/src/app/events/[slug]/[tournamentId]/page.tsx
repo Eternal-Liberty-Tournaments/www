@@ -39,7 +39,6 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
   const registerUrl = `https://topdeck.gg/event/${tournament.id}`;
   const sections: EventSection[] = ["overview", "badges", "schedule", "main", "venue"];
   if (eventContent?.guests.length) sections.push("guests");
-  if (eventContent?.proxyPolicy) sections.push("proxy");
 
   return (
     <>

@@ -46,6 +46,9 @@ export function useAccountViewModel(
     })();
   }, [accounts, session]);
 
+  // Signed out from the header menu or another tab.
+  useEffect(() => session.subscribe(() => session.read() === null && dispatch({ type: "signedOut" })), [session]);
+
   const signedOut = state.status === "signedOut";
   useEffect(() => {
     if (!signedOut) return;
@@ -68,6 +71,7 @@ export function useAccountViewModel(
         dispatch({ type: "displayNameSubmitted" });
         const result = await accounts.updateDisplayName(token, name.trim());
         dispatch(result.ok ? { type: "profileReceived", profile: result.value } : { type: "displayNameRejected", error: result.error });
+        if (result.ok) session.announceProfileChange();
       },
       onSignOutPress: async () => {
         const token = session.read();
