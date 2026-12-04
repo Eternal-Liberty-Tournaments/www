@@ -188,7 +188,47 @@ section[id] { scroll-margin-top: 24px; }
   section[id] { scroll-margin-top: 64px; }
 }
 
-/* Proxy policy: one card per format */
-.format-rules { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 28px 0 8px; }
-.format-rule p { font-size: 15px; margin: 10px 0 0; }
-.format-rule-text { font-size: 21px; margin-top: 6px; }
+
+/* Event page: sub-headings, day-by-day schedule, guests, venue, travel */
+.subhead { font-size: 22px; color: var(--text); margin: 24px 0 12px; font-weight: 400; }
+.schedule { display: flex; flex-direction: column; gap: 14px; }
+.schedule-day { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; border-top: 1px solid var(--gold); padding-top: 16px; }
+.schedule-day-title { font-size: 24px; }
+.schedule-items { display: flex; flex-direction: column; }
+.schedule-item { display: flex; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.schedule-item:last-child { border-bottom: 0; }
+.schedule-time { color: var(--gold); min-width: 82px; font-size: 17px; }
+.schedule-label { font-size: 18px; }
+.schedule-label a { color: var(--text); }
+.schedule-item.is-main .schedule-label { color: var(--gold-hover); font-size: 19px; }
+.guest-list { display: flex; flex-direction: column; gap: 14px; }
+.guest { display: flex; gap: 20px; align-items: center; border: 1px solid var(--line-soft); padding: 16px; }
+.guest-photo { flex: none; width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 1px solid var(--gold); }
+.guest-initials { display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 30px; }
+.guest-name { font-size: 22px; }
+.venue { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.venue-map { display: flex; flex-direction: column; gap: 6px; }
+.venue-map iframe { width: 100%; height: 380px; border: 1px solid var(--line); filter: invert(.92) hue-rotate(180deg) saturate(.6) brightness(.95); }
+.routes { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.route { border-top: 1px solid var(--line); padding-top: 12px; }
+.route p { font-size: 16px; margin: 8px 0 0; }
+@media (max-width: 720px) {
+  .schedule-day { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .venue { grid-template-columns: minmax(0, 1fr); }
+  .guest { align-items: flex-start; }
+  .guest-photo { width: 76px; height: 76px; }
+  .schedule-item { flex-wrap: wrap; }
+}
+
+/* Amenities guide */
+.amenity-group { margin-top: 8px; }
+.amenity-list { display: flex; flex-direction: column; }
+.amenity { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+.amenity:last-child { border-bottom: 0; }
+.amenity-name { font-size: 18px; color: var(--text); }
+
+/* FAQ */
+.faq-group { margin-top: 36px; }
+.faq-item { border-bottom: 1px solid var(--line-soft); padding: 18px 0; }
+.faq-item h3 { color: var(--gold); font-size: 21px; margin: 0 0 8px; }
+.faq-item p { margin: 0 0 10px; }
