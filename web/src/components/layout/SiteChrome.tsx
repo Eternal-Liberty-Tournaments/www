@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { organization, socialLinks, wotcDisclaimer } from "@/content/site";
-import AccountLink from "@/features/account/AccountLink";
+import AccountMenu from "@/features/account-menu/AccountMenu";
 import SocialIcon from "./SocialIcon";
 
 export function SiteHeader({ current }: { current?: "events" | "about" }) {
@@ -16,7 +16,7 @@ export function SiteHeader({ current }: { current?: "events" | "about" }) {
           <Link href="/events/" aria-current={current === "events" ? "page" : undefined}>Events</Link>
           <Link href="/about/" aria-current={current === "about" ? "page" : undefined}>About</Link>
           <a href="#contact">Contact</a>
-          <AccountLink />
+          <AccountMenu />
         </div>
       </nav>
     </header>

@@ -42,4 +42,8 @@ export interface SessionStore {
   read(): string | null;
   write(token: string): void;
   clear(): void;
+  /** Tell listeners the signed-in profile changed (e.g. a new display name) without a new token. */
+  announceProfileChange(): void;
+  /** Called on sign-in, sign-out and profile changes, in this tab and other tabs. */
+  subscribe(listener: () => void): Unsubscribe;
 }
