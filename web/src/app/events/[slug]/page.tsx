@@ -34,7 +34,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   if (content?.onDemand || side.length) sections.push("ondemand");
   if (content?.guests.length) sections.push("guests");
   sections.push("venue");
-  if (content?.proxyPolicy) sections.push("proxy");
   if (content?.info.length) sections.push("info");
 
   return (
@@ -228,18 +227,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           )}
         </div>
       </section>
-
-      {content?.proxyPolicy && (
-        <section id="proxy" className="container section">
-          <div className="script">Read before you sleeve up</div>
-          <h2 className="h-section">{content.proxyPolicy.title}</h2>
-          {content.proxyPolicy.subtitle && <div className="muted" style={{ marginTop: -10, marginBottom: 16, fontStyle: "italic" }}>{content.proxyPolicy.subtitle}</div>}
-          <div className="prose">
-            <p style={{ color: "var(--gold)", fontSize: 21 }}>{content.proxyPolicy.headline}</p>
-            {content.proxyPolicy.paragraphs.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
-          </div>
-        </section>
-      )}
 
       {content && content.info.length > 0 && (
         <section id="info" className="container section">

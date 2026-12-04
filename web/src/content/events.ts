@@ -8,7 +8,6 @@ export type PrizeRow = { place: string; cash: string; extra?: string };
 export type ScheduleNote = { day: string; time: string; label: string };
 
 export type Badge = { name: string; price: string; limit?: string; entries: string; perks: string[]; url: string; value?: string };
-export type ProxyPolicy = { title: string; subtitle?: string; headline: string; paragraphs: string[] };
 
 export type EventContent = {
   tagline: string;
@@ -18,7 +17,6 @@ export type EventContent = {
   /** Registration rules shown under the badges (e.g. pre-registration required). */
   registrationNotes?: string[];
   badges?: Badge[];
-  proxyPolicy?: ProxyPolicy;
   hours: Hours[];
   /** Recurring schedule items that aren't platform tournaments (e.g. on-demand pods). */
   scheduleNotes: ScheduleNote[];
@@ -74,23 +72,6 @@ export const eventContent: Record<string, EventContent> = {
         url: "https://topdeck.gg/event/weekend-badges",
       },
     ],
-    proxyPolicy: {
-      title: "Vintage Main Event Proxy Policy",
-      subtitle: "NYSE regulations | Shoutout Nick!",
-      headline: "Up to 15 proxies are legal for this event.",
-      paragraphs: [
-        "The guidelines on proxies are as follows: A proxy is a legal Magic: the Gathering card that has had certain information either blanked out or has had certain information blacked out (with black Sharpie marker).",
-        "Please strongly consider using MDFC helper cards as your proxies as they are among the best options available.",
-        "All information of the proxied card must be recorded, and easily legible. For example, a Mox Sapphire would need to reflect its mana cost (zero), card type (artifact), and text (tap to add one blue mana to your mana pool).",
-        "Black Sharpie marker is excellent for this. Pen markings/drawings are not acceptable and will not be allowed.",
-        "It should always be clear, to you, your opponent, and the judge staff, what your proxies are. Using 15 copies of the same card for proxies will not be accepted, as it will create confusion.",
-        "If you needed to proxy a playset of Moxen, proxying a Mox on a land of its corresponding type would be a great idea. International Edition and Collector's Edition cards are wonderful proxies, and are acceptable for this event. Printouts, either those that have been glued to Magic cards, or those that are inserted into sleeves, are marked cards, and will not be legal proxies for this event. The thickness of the card has been altered, and this will make the card marked for all intents and purposes.",
-        "Fake Magic cards of any kind will not be legal proxies for this event. Vintage is an exceptionally expensive format, and the purpose of a proxy is to lower the barrier of entry a little bit, so that players who are passionate about the format are able to play in an event that they would otherwise not have been able to play in.",
-        "Proxies should not be used as a form of gamesmanship to try and confuse opponents, and gain an advantage in the game itself.",
-        "If you have questions about your proxies, please arrive early enough to speak with a member of the judge staff.",
-        "Our Head Judge will make determination on the legality of a proxy and their decision is final.",
-      ],
-    },
     hours: [
       { day: "Fri, Feb 5", hours: "9AM – 10PM" },
       { day: "Sat, Feb 6", hours: "9AM – 10PM" },
@@ -131,7 +112,7 @@ export const eventContent: Record<string, EventContent> = {
     info: [
       { title: "Amenities", text: "Old City dining, sightseeing and entertainment near the venue" },
       { title: "FAQ", text: "Badges, refunds, payouts and what to bring" },
-      { title: "Proxy Policy", text: "Up to 15 proxies in the Vintage Classic, none in Legacy or Premodern", href: "#proxy" },
+      { title: "Proxy Policy", text: "Up to 15 proxies in the Vintage Classic, none in Legacy or Premodern", href: "/proxy-policy/" },
     ],
   },
 };
