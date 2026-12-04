@@ -16,7 +16,7 @@ export type SocialLink = { kind: SocialKind; label: string; href: string };
 export const socialLinks: SocialLink[] = [
   { kind: "instagram", label: "Instagram", href: "https://www.instagram.com/EternalLibertyMTG" },
   { kind: "tiktok", label: "TikTok", href: "https://www.tiktok.com/@EternalLibertyMTG" },
-  { kind: "discord", label: "Discord", href: "https://discord.gg/u3ExGjeX8" },
+  { kind: "discord", label: "Discord", href: "https://discord.gg/2eXtudQFP" },
   { kind: "email", label: "Email", href: "mailto:allie@eternal-liberty.com" },
 ];
 
