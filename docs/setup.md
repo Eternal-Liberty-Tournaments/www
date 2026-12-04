@@ -25,27 +25,27 @@ Rules: never commit secrets (`.env` is gitignored), never paste them in chats or
 ### 2. Backend on Fly.io
 From the repo root:
 ```bash
-fly apps create eternal-liberty-api        # pick another name if taken, then update `app` in fly.toml
+fly apps create elt-api        # pick another name if taken, then update `app` in fly.toml
 
-fly secrets set --app eternal-liberty-api \
+fly secrets set --app elt-api --stage \
   TOPDECK_API_KEY='…' \
   DATABASE_URL='jdbc:postgresql://<pooler-host>:5432/postgres' \
   DATABASE_USER='postgres.<project-ref>' \
   DATABASE_PASSWORD='…' \
   ADMIN_TOKEN="$(openssl rand -hex 24)"
 
-fly tokens create deploy --app eternal-liberty-api   # copy the output
+fly tokens create deploy --app elt-api   # copy the output
 ```
 Add that token to GitHub as the repository secret `FLY_API_TOKEN`. Then either merge to `main`
 (the **Deploy backend to Fly.io** workflow runs) or run the workflow manually from the Actions tab.
 
-Check it: `https://eternal-liberty-api.fly.dev/health` → `ok`, and `/events` → JSON with ELT's events.
-Logs: `fly logs --app eternal-liberty-api`.
+Check it: `https://elt-api.fly.dev/health` → `ok`, and `/events` → JSON with ELT's events.
+Logs: `fly logs --app elt-api`.
 
 ### 3. TopDeck webhook (after step 2 works)
-1. TopDeck developer portal → add endpoint `https://eternal-liberty-api.fly.dev/webhooks/topdeck`.
+1. TopDeck developer portal → add endpoint `https://elt-api.fly.dev/webhooks/topdeck`.
    (Before the secret is set, the backend answers TopDeck's setup ping with 200 and refuses everything else.)
-2. Copy the `whsec_…` secret → `fly secrets set --app eternal-liberty-api TOPDECK_WEBHOOK_SECRET='whsec_…'`.
+2. Copy the `whsec_…` secret → `fly secrets set --app elt-api TOPDECK_WEBHOOK_SECRET='whsec_…'`.
 3. Send a ping from the portal; `fly logs` should show `ping … Ignored`.
 4. Make sure the TopDeck account that owns the API key is staff on every ELT tournament (owner already is).
 
@@ -53,16 +53,16 @@ Logs: `fly logs --app eternal-liberty-api`.
 The DNS part is done by whoever manages the IONOS domain: send them [`docs/dns-setup.md`](dns-setup.md).
 
 ```bash
-fly certs add api.eternal-liberty.com --app eternal-liberty-api
+fly certs add api.eternal-liberty.com --app elt-api
 ```
 In IONOS → Domains & SSL → `eternal-liberty.com` → DNS → add the record Fly shows
-(usually CNAME `api` → `eternal-liberty-api.fly.dev`). **Don't change MX or other existing records.**
+(usually CNAME `api` → `elt-api.fly.dev`). **Don't change MX or other existing records.**
 `fly certs check api.eternal-liberty.com` until it's issued, then switch the TopDeck webhook URL to
 `https://api.eternal-liberty.com/webhooks/topdeck`.
 
 ### 5. Website
 Hosting is being decided (Fly.io or Cloudflare Pages); steps will be added here.
-The site needs `NEXT_PUBLIC_API_URL` (e.g. `https://eternal-liberty-api.fly.dev` until DNS is ready),
+The site needs `NEXT_PUBLIC_API_URL` (e.g. `https://elt-api.fly.dev` until DNS is ready),
 and the backend's `WEB_ORIGINS` (in `fly.toml`) must include the site's URL for live updates.
 
 ## Managing events
