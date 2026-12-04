@@ -5,7 +5,8 @@ import java.time.ZoneId
 /** All configuration comes from environment variables (host secrets in production, .env locally). */
 data class AppConfig(
     val port: Int,
-    val topDeckApiKey: String,
+    /** Null until the key is issued: the site then shows events from the database without tournaments. */
+    val topDeckApiKey: String?,
     /** Null until the webhook endpoint is registered in TopDeck; the webhook route then answers 503. */
     val topDeckWebhookSecret: String?,
     val databaseUrl: String,
@@ -20,7 +21,7 @@ data class AppConfig(
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()) = AppConfig(
             port = env["PORT"]?.toInt() ?: 8080,
-            topDeckApiKey = env.require("TOPDECK_API_KEY"),
+            topDeckApiKey = env["TOPDECK_API_KEY"]?.takeIf { it.isNotBlank() },
             topDeckWebhookSecret = env["TOPDECK_WEBHOOK_SECRET"]?.takeIf { it.isNotBlank() },
             databaseUrl = env.require("DATABASE_URL"),
             databaseUser = env.require("DATABASE_USER"),
