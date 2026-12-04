@@ -51,7 +51,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   return (
     <>
       <section id="top" className="hero-event">
-        <div className="container" style={{ padding: "48px 24px 56px" }}>
+        <div className="container" style={{ paddingTop: 48, paddingBottom: 56 }}>
           <div className="breadcrumb"><Link href="/events/">Events</Link> / {event.name}</div>
           <h1>{event.name}</h1>
           {content?.tagline && <div className="script" style={{ fontSize: 38, color: "var(--text)", marginTop: 10 }}>{content.tagline}</div>}

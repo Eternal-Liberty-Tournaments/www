@@ -45,7 +45,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
       <EventSubnav slug={slug} eventName={event.name} active="main" registrationUrl={event.registrationUrl} sections={sections} />
 
       <section style={{ borderBottom: "1px solid var(--line-soft)", background: "var(--bg-raised)" }}>
-        <div className="container" style={{ padding: "40px 24px 44px" }}>
+        <div className="container" style={{ paddingTop: 40, paddingBottom: 44 }}>
           <div className="breadcrumb">
             <Link href="/events/">Events</Link> / <Link href={`/events/${slug}/`}>{event.name}</Link> / {tournament.format}
           </div>
@@ -63,7 +63,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
         </div>
       </section>
 
-      <div className="container" style={{ padding: "40px 24px 0", display: "flex", flexWrap: "wrap", gap: 28, alignItems: "flex-start" }}>
+      <div className="container" style={{ paddingTop: 40, display: "flex", flexWrap: "wrap", gap: 28, alignItems: "flex-start" }}>
         <div style={{ flex: "999 1 560px", minWidth: 0 }} className="stack">
           <section className="card card-gold">
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
