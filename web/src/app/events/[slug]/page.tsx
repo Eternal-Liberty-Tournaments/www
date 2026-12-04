@@ -43,6 +43,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   outline.push({ id: "venue", label: "Venue" });
   if (travel) outline.push({ id: "travel", label: "Travel & Hotels" });
   if (content?.amenities) outline.push({ id: "amenities", label: "Amenities" });
+  if (content?.faq?.length) outline.push({ id: "faq", label: "FAQ" });
   const has = (id: string) => outline.some((i) => i.id === id);
   // Google Maps search for the venue by name and address (shows the business pin, hours and photos).
   const mapQuery = venue && encodeURIComponent(`${venue.name}, ${venue.addressLines.join(", ")}`);
@@ -342,6 +343,26 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </section>
           )}
 
+          {content?.faq && content.faq.length > 0 && (
+            <section id="faq" className="section">
+              <div className="script">Good to know</div>
+              <h2 className="h-section">FAQ</h2>
+              {content.faq.map((group) => (
+                <div key={group.title} className="faq-group">
+                  <h3 className="subhead" style={{ color: "var(--gold)" }}>{group.title}</h3>
+                  {group.items.map((item) => (
+                    <details key={item.question} className="faq-item">
+                      <summary>{item.question}</summary>
+                      <div className="faq-answer">
+                        {item.answer.map((a) => <p key={a.slice(0, 40)}>{a}</p>)}
+                        {item.link && <a href={item.link.href}>{item.link.label} →</a>}
+                      </div>
+                    </details>
+                  ))}
+                </div>
+              ))}
+            </section>
+          )}
         </div>
       </div>
     </>

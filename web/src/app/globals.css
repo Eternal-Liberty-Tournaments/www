@@ -227,11 +227,16 @@ section[id] { scroll-margin-top: 24px; }
 .amenity:last-child { border-bottom: 0; }
 .amenity-name { font-size: 18px; color: var(--text); }
 
-/* FAQ */
-.faq-group { margin-top: 36px; }
-.faq-item { border-bottom: 1px solid var(--line-soft); padding: 18px 0; }
-.faq-item h3 { color: var(--gold); font-size: 21px; margin: 0 0 8px; }
-.faq-item p { margin: 0 0 10px; }
+/* Event FAQ (expandable) */
+.faq-group { margin-top: 8px; }
+.faq-item { border-bottom: 1px solid var(--line-soft); }
+.faq-item summary { cursor: pointer; list-style: none; padding: 16px 32px 16px 0; font-size: 19px; position: relative; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; position: absolute; right: 4px; top: 12px; color: var(--gold); font-size: 24px; }
+.faq-item[open] summary::after { content: "–"; }
+.faq-item[open] summary { color: var(--gold); }
+.faq-answer { padding: 0 0 16px; color: var(--text-soft); font-size: 17px; }
+.faq-answer p { margin: 0 0 10px; }
 
 /* Header: links inline on wide screens, behind "Menu" on phones */
 .nav-right { display: flex; align-items: center; gap: 28px; }

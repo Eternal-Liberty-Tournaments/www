@@ -4,7 +4,7 @@ import AccountMenu from "@/features/account-menu/AccountMenu";
 import MobileMenu from "./MobileMenu";
 import SocialIcon from "./SocialIcon";
 
-export function SiteHeader({ current }: { current?: "events" | "about" | "faq" | "proxy" }) {
+export function SiteHeader({ current }: { current?: "events" | "about" | "proxy" }) {
   return (
     <header className="site-header">
       <nav className="site-nav" aria-label="Main">
@@ -17,7 +17,6 @@ export function SiteHeader({ current }: { current?: "events" | "about" | "faq" |
           <MobileMenu>
             <Link href="/events/" aria-current={current === "events" ? "page" : undefined}>Events</Link>
             <Link href="/about/" aria-current={current === "about" ? "page" : undefined}>About</Link>
-            <Link href="/faq/" aria-current={current === "faq" ? "page" : undefined}>FAQ</Link>
             <Link href="/proxy-policy/" aria-current={current === "proxy" ? "page" : undefined}>Proxy Policy</Link>
           </MobileMenu>
           <AccountMenu />
