@@ -187,3 +187,8 @@ section[id] { scroll-margin-top: 24px; }
   .outline-cta { width: auto; margin: 0 0 0 auto; white-space: nowrap; }
   section[id] { scroll-margin-top: 64px; }
 }
+
+/* Proxy policy: one card per format */
+.format-rules { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 28px 0 8px; }
+.format-rule p { font-size: 15px; margin: 10px 0 0; }
+.format-rule-text { font-size: 21px; margin-top: 6px; }
