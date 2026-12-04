@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { organization, socialLinks, wotcDisclaimer } from "@/content/site";
 import AccountMenu from "@/features/account-menu/AccountMenu";
+import MobileMenu from "./MobileMenu";
 import SocialIcon from "./SocialIcon";
 
 export function SiteHeader({ current }: { current?: "events" | "about" | "faq" | "proxy" }) {
@@ -12,11 +13,13 @@ export function SiteHeader({ current }: { current?: "events" | "about" | "faq" |
           <img src="/images/elt-logo.png" alt="" width={44} height={44} />
           <span>Eternal Liberty</span>
         </Link>
-        <div className="nav-links">
-          <Link href="/events/" aria-current={current === "events" ? "page" : undefined}>Events</Link>
-          <Link href="/about/" aria-current={current === "about" ? "page" : undefined}>About</Link>
-          <Link href="/faq/" aria-current={current === "faq" ? "page" : undefined}>FAQ</Link>
-          <Link href="/proxy-policy/" aria-current={current === "proxy" ? "page" : undefined}>Proxy Policy</Link>
+        <div className="nav-right">
+          <MobileMenu>
+            <Link href="/events/" aria-current={current === "events" ? "page" : undefined}>Events</Link>
+            <Link href="/about/" aria-current={current === "about" ? "page" : undefined}>About</Link>
+            <Link href="/faq/" aria-current={current === "faq" ? "page" : undefined}>FAQ</Link>
+            <Link href="/proxy-policy/" aria-current={current === "proxy" ? "page" : undefined}>Proxy Policy</Link>
+          </MobileMenu>
           <AccountMenu />
         </div>
       </nav>

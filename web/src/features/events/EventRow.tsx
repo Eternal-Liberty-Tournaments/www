@@ -21,14 +21,10 @@ export default function EventRow({ event, highlight = false, past = false }: { e
   const formats = [...new Set(event.tournaments.map((t) => t.format))];
   const isLive = event.tournaments.some((t) => t.status === "InProgress");
   return (
-    <Link
-      href={`/events/${event.slug}/`}
-      className={`card card-link ${highlight ? "card-gold" : ""}`}
-      style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 28 }}
-    >
+    <Link href={`/events/${event.slug}/`} className={`card card-link event-row ${highlight ? "card-gold" : ""}`}>
       <DateBlock start={event.startDate} end={event.endDate} />
-      <div style={{ flex: "1 1 380px" }}>
-        <div style={{ fontSize: 30, lineHeight: 1.15 }}>{event.name}</div>
+      <div className="event-row-body">
+        <div className="event-row-name">{event.name}</div>
         <div className="muted" style={{ marginTop: 4 }}>{[event.venue, event.city].filter(Boolean).join(" · ")}</div>
         {formats.length > 0 && (
           <div className="chips" style={{ marginTop: 12 }}>
@@ -36,12 +32,9 @@ export default function EventRow({ event, highlight = false, past = false }: { e
           </div>
         )}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
-        {!past && (
-          <span className="live-line" style={{ color: "var(--live)", fontSize: 15 }}>
-            <span className={`dot ${event.tournaments.length ? "dot-live" : "dot-idle"}`} />
-            {isLive ? "Live now" : event.tournaments.length ? "Registration open" : "Details soon"}
-          </span>
+      <div className="event-row-cta">
+        {!past && isLive && (
+          <span className="live-line" style={{ color: "var(--live)", fontSize: 15 }}><span className="dot dot-live" />Live now</span>
         )}
         <span className={past ? "btn-outline" : "btn"}>{past ? "Results" : "View event"}</span>
       </div>
