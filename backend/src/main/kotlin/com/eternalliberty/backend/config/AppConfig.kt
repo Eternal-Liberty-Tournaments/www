@@ -17,6 +17,11 @@ data class AppConfig(
     val adminToken: String,
     /** Time zone of the venues; platform timestamps are converted to venue-local schedule times. */
     val venueZone: ZoneId,
+    /** This API's public address; sign-in providers send people back to `<publicUrl>/auth/<provider>/callback`. */
+    val publicUrl: String,
+    /** Null until a Google OAuth client is created; "Continue with Google" is hidden until then. */
+    val googleClientId: String?,
+    val googleClientSecret: String?,
 ) {
     companion object {
         fun fromEnv(env: Map<String, String> = System.getenv()) = AppConfig(
@@ -31,6 +36,9 @@ data class AppConfig(
             webOrigins = (env["WEB_ORIGINS"] ?: "https://eternal-liberty.com").split(',').map { it.trim() }.filter { it.isNotEmpty() },
             adminToken = env.require("ADMIN_TOKEN"),
             venueZone = ZoneId.of(env["VENUE_TIME_ZONE"] ?: "America/New_York"),
+            publicUrl = env["PUBLIC_URL"]?.takeIf { it.isNotBlank() }?.trimEnd('/') ?: "https://api.eternal-liberty.com",
+            googleClientId = env["GOOGLE_CLIENT_ID"]?.takeIf { it.isNotBlank() },
+            googleClientSecret = env["GOOGLE_CLIENT_SECRET"]?.takeIf { it.isNotBlank() },
         )
 
         private fun Map<String, String>.require(key: String) =

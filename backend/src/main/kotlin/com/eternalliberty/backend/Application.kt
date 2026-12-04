@@ -4,7 +4,11 @@ import com.eternalliberty.shared.contract.ContractJson
 import com.eternalliberty.shared.domain.usecase.GetEventDetailUseCase
 import com.eternalliberty.shared.domain.usecase.GetEventsUseCase
 import com.eternalliberty.shared.domain.usecase.ObserveTournamentLiveUseCase
+import com.eternalliberty.backend.adapter.google.GoogleIdentityProvider
 import com.eternalliberty.backend.adapter.live.InMemoryLiveBroadcaster
+import com.eternalliberty.backend.adapter.oidc.createOidcHttpClient
+import com.eternalliberty.backend.adapter.persistence.PostgresAccountStore
+import com.eternalliberty.backend.adapter.persistence.PostgresAuthStateStore
 import com.eternalliberty.backend.adapter.persistence.PostgresDatabase
 import com.eternalliberty.backend.adapter.persistence.PostgresEventDefinitionStore
 import com.eternalliberty.backend.adapter.persistence.PostgresNoteRepository
@@ -20,6 +24,10 @@ import com.eternalliberty.backend.application.service.NoTournamentCatalog
 import com.eternalliberty.backend.adapter.topdeck.TopDeckWebhookMapper
 import com.eternalliberty.backend.application.usecase.HandlePlatformEventUseCase
 import com.eternalliberty.backend.application.usecase.PostNoteUseCase
+import com.eternalliberty.backend.application.usecase.ProfileUseCases
+import com.eternalliberty.backend.application.usecase.SignInUseCases
+import com.eternalliberty.backend.application.port.IdentityProvider
+import com.eternalliberty.backend.http.accountRoutes
 import com.eternalliberty.backend.config.AppConfig
 import com.eternalliberty.backend.http.apiRoutes
 import com.eternalliberty.backend.http.liveRoutes
@@ -46,6 +54,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 
+/** Deep-link scheme the Android/iOS apps register to receive the sign-in result. */
+private const val APP_RETURN_SCHEME = "eternalliberty:"
+
 fun main() {
     val config = AppConfig.fromEnv()
     embeddedServer(Netty, port = config.port, host = "0.0.0.0") { module(config) }.start(wait = true)
@@ -71,6 +82,21 @@ fun Application.module(config: AppConfig) {
     val tournaments = TopDeckTournamentRepository(topDeck, broadcaster)
     val platformEvents = PostgresPlatformEventStore(db)
 
+    val oidcHttp = createOidcHttpClient()
+    val identityProviders: List<IdentityProvider> = listOfNotNull(
+        if (config.googleClientId != null && config.googleClientSecret != null) {
+            GoogleIdentityProvider(oidcHttp, config.googleClientId, config.googleClientSecret)
+        } else null.also { log.warn("GOOGLE_CLIENT_ID/GOOGLE_CLIENT_SECRET not set: Google sign-in is off") },
+    )
+    val accounts = PostgresAccountStore(db)
+    val signIn = SignInUseCases(
+        providers = identityProviders.associateBy { it.id },
+        accounts = accounts,
+        state = PostgresAuthStateStore(db),
+        publicUrl = config.publicUrl,
+        allowedReturnPrefixes = config.webOrigins + APP_RETURN_SCHEME,
+    )
+
     val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     monitor.subscribe(ApplicationStopped) { background.cancel() }
 
@@ -85,6 +111,7 @@ fun Application.module(config: AppConfig) {
             adminToken = config.adminToken,
         )
         liveRoutes(ObserveTournamentLiveUseCase(tournaments))
+        accountRoutes(signIn, ProfileUseCases(accounts))
         topDeckWebhookRoutes(
             verifier = config.topDeckWebhookSecret?.let(::TopDeckSignatureVerifier),
             mapper = TopDeckWebhookMapper(),
@@ -107,6 +134,8 @@ private fun Application.installPlugins(config: AppConfig) {
         }
         allowMethod(HttpMethod.Get)
         allowMethod(HttpMethod.Post)
+        allowMethod(HttpMethod.Patch)
+        allowMethod(HttpMethod.Delete)
         allowHeader(HttpHeaders.ContentType)
         allowHeader(HttpHeaders.Authorization)
     }

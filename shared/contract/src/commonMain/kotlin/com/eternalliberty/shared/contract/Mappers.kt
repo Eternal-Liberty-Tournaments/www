@@ -1,6 +1,8 @@
 package com.eternalliberty.shared.contract
 
+import com.eternalliberty.shared.domain.model.AccountRole
 import com.eternalliberty.shared.domain.model.Event
+import com.eternalliberty.shared.domain.model.Profile
 import com.eternalliberty.shared.domain.model.LiveUpdate
 import com.eternalliberty.shared.domain.model.Note
 import com.eternalliberty.shared.domain.model.Standing
@@ -59,3 +61,21 @@ fun LiveUpdateDto.toDomain(): LiveUpdate = when (this) {
     is LiveUpdateDto.Finished -> LiveUpdate.Finished(tournamentId)
     is LiveUpdateDto.NotePosted -> LiveUpdate.NotePosted(tournamentId, note.toDomain())
 }
+
+fun Profile.toDto() = ProfileDto(
+    userId = userId,
+    displayName = displayName,
+    email = email,
+    avatarUrl = avatarUrl,
+    roles = roles.map { it.name.lowercase() }.sorted(),
+    linkedProviders = linkedProviders,
+)
+
+fun ProfileDto.toDomain() = Profile(
+    userId = userId,
+    displayName = displayName,
+    email = email,
+    avatarUrl = avatarUrl,
+    roles = roles.mapNotNull { r -> AccountRole.entries.firstOrNull { it.name.equals(r, ignoreCase = true) } }.toSet(),
+    linkedProviders = linkedProviders,
+)

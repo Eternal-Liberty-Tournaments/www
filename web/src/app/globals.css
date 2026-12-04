@@ -137,3 +137,10 @@ img { max-width: 100%; display: block; }
 .pillars { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 48px; }
 .pillars h3 { color: var(--gold); font-size: 24px; margin-bottom: 10px; }
 .pillars p { color: var(--text-soft); font-size: 16px; margin: 0; }
+
+/* Forms & account */
+.input { background: var(--bg-raised); border: 1px solid var(--line); color: var(--text); font: inherit; font-size: 17px; padding: 11px 14px; min-height: 46px; }
+.input:focus { outline: 1px solid var(--gold); border-color: var(--gold); }
+.btn:disabled { opacity: .5; cursor: default; }
+.nav-account { border: 1px solid var(--line); padding: 6px 14px; }
+.nav-account:hover { border-color: var(--gold); }
