@@ -23,7 +23,8 @@ h1, h2, h3 { font-weight: 400; margin: 0; }
 img { max-width: 100%; display: block; }
 
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-.section { padding: 64px 0 16px; }
+/* Vertical only, so .container keeps its side padding. */
+.section { padding-top: 64px; padding-bottom: 16px; }
 .script { font-family: var(--font-script), cursive; color: var(--gold); font-size: 36px; line-height: 1.2; }
 .eyebrow { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
 .muted { color: var(--muted); }
@@ -41,7 +42,8 @@ img { max-width: 100%; display: block; }
 
 /* Event sub-navigation */
 .subnav { border-bottom: 1px solid var(--line-soft); background: var(--bg-raised); }
-.subnav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; overflow-x: auto; font-size: 16px; }
+.subnav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; overflow-x: auto; scrollbar-width: none; font-size: 16px; }
+.subnav-inner::-webkit-scrollbar { display: none; }
 .subnav-inner a { color: var(--text-soft); padding: 14px 0; white-space: nowrap; border-bottom: 2px solid transparent; }
 .subnav-inner a.active { color: var(--gold); border-bottom-color: var(--gold); }
 .subnav-title { color: var(--gold); font-weight: 700; white-space: nowrap; padding: 14px 0; }
