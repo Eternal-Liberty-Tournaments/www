@@ -41,7 +41,7 @@ export function buildSchedule(tournaments: Tournament[], notes: ScheduleNote[]):
 }
 
 export function registrationLabel(t: Tournament): { text: string; percent: number | null } {
-  if (t.registeredCount == null) return { text: "Registration on TopDeck", percent: null };
+  if (t.registeredCount == null) return { text: "Registration open online", percent: null };
   if (t.playerCap == null) return { text: `${t.registeredCount} registered`, percent: null };
   return {
     text: `${t.registeredCount} / ${t.playerCap} registered`,
@@ -66,14 +66,14 @@ export function availableActions(status: TournamentStatus): TournamentAction[] {
   const done = status === "Finished";
   const pick = (b: ActionState, l: ActionState, d: ActionState): ActionState => (before ? b : live ? l : d);
   return [
-    { label: "Register", how: "On TopDeck", state: pick("available", "closed", "closed") },
-    { label: "Submit decklist", how: "On TopDeck", state: pick("available", "done", "done") },
-    { label: "Check in", how: "Opens on TopDeck before round 1", state: status === "CheckIn" ? "available" : pick("notYet", "done", "done") },
+    { label: "Register", how: "Online", state: pick("available", "closed", "closed") },
+    { label: "Submit decklist", how: "Online", state: pick("available", "done", "done") },
+    { label: "Check in", how: "Opens online before round 1", state: status === "CheckIn" ? "available" : pick("notYet", "done", "done") },
     { label: "Find my table", how: "Pairings go live each round", state: pick("notYet", "live", "closed") },
     { label: "Round clock", how: "Live during rounds", state: pick("notYet", "live", "closed") },
-    { label: "Report match result", how: "On TopDeck", state: pick("notYet", "available", "closed") },
+    { label: "Report match result", how: "Online", state: pick("notYet", "available", "closed") },
     { label: "Standings", how: "Updated after every round", state: pick("notYet", "live", "done") },
-    { label: "Drop from event", how: "On TopDeck", state: pick("available", "available", "closed") },
+    { label: "Drop from event", how: "Online", state: pick("available", "available", "closed") },
     { label: "Top 8 decklists", how: "Posted when the event ends", state: done ? "available" : "notYet" },
   ];
 }

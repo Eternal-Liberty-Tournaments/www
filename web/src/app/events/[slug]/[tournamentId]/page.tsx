@@ -36,9 +36,10 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
   const content = contentForTournament(tournament.id);
   const eventContent = contentForEvent(slug);
   const reg = registrationLabel(tournament);
-  const topDeckUrl = `https://topdeck.gg/event/${tournament.id}`;
+  const registerUrl = `https://topdeck.gg/event/${tournament.id}`;
   const sections: EventSection[] = ["overview", "badges", "schedule", "main", "venue"];
   if (eventContent?.guests.length) sections.push("guests");
+  if (eventContent?.proxyPolicy) sections.push("proxy");
 
   return (
     <>
@@ -57,7 +58,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
             {tournament.playerCap != null && <span>{tournament.playerCap} player cap</span>}
           </div>
           <div className="btn-row" style={{ marginTop: 28 }}>
-            <a href={topDeckUrl} className="btn">Register on TopDeck</a>
+            <a href={registerUrl} className="btn" target="_blank" rel="noopener noreferrer">Register</a>
             <Link href={`/events/${slug}/#main`} className="btn-outline">All main events</Link>
           </div>
         </div>
@@ -68,7 +69,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
           <section className="card card-gold">
             <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
               <div className="eyebrow">{statusLabel[tournament.status]}</div>
-              <span className="muted live-line" style={{ fontSize: 13 }}><span className="dot dot-live" />From TopDeck.gg</span>
+              <span className="muted live-line" style={{ fontSize: 13 }}><span className="dot dot-live" />Live</span>
             </div>
             <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginTop: 16 }}>
               <div className="stat" style={{ padding: 14, textAlign: "left" }}><strong style={{ fontSize: 28 }}>{tournament.registeredCount ?? "—"}{tournament.playerCap != null && tournament.registeredCount != null ? ` / ${tournament.playerCap}` : ""}</strong><span>Registered</span></div>
@@ -125,7 +126,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
               </div>
             ))}
             <div style={{ padding: "14px 22px", borderTop: "1px solid var(--line-soft)" }}>
-              <a href={topDeckUrl}>Open this event on TopDeck →</a>
+              <a href={registerUrl} target="_blank" rel="noopener noreferrer">Registration, pairings &amp; standings →</a>
             </div>
           </section>
           <NotesPanel tournamentId={tournament.id} />

@@ -16,7 +16,7 @@ Rules: never commit secrets (`.env` is gitignored), never paste them in chats or
 
 ### 1. Database (Postgres, currently hosted on Supabase)
 1. Create a project in **US East** (close to the backend's `iad` region). Save the database password somewhere safe.
-2. **SQL Editor** → paste and run `db/migrations/0001_init.sql`. This creates the tables and the
+2. **SQL Editor** → paste and run each file in `db/migrations/` in order (`0001_…`, `0002_…`). This creates the tables and the
    Eternal Liberty Philadelphia event (its tournaments are picked up from TopDeck by date).
 3. **Connect** (top of the dashboard) → **Session pooler** → copy the host, port, database and user.
    Turn the host into a JDBC URL: `jdbc:postgresql://<host>:5432/postgres`.

@@ -73,4 +73,4 @@ alter table device_tokens   enable row level security;
 -- Seed: Eternal Liberty Philadelphia. Its tournaments are picked up from the platform by date (Feb 5–7, 2027).
 insert into events (slug, name, venue, city, start_date, end_date, registration_url) values
   ('philadelphia-2027', 'Eternal Liberty Philadelphia', 'Hamilton''s Hand', 'Philadelphia, PA',
-   '2027-02-05', '2027-02-07', 'https://topdeck.gg/conventions/eternal-liberty-philadelphia/');
+   '2027-02-05', '2027-02-07', 'https://topdeck.gg/convention/eternal-liberty-philadelphia');

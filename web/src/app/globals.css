@@ -106,9 +106,34 @@ img { max-width: 100%; display: block; }
 
 /* Footer */
 .site-footer { border-top: 1px solid var(--line-soft); background: #0b0b0b; color: var(--muted); padding: 40px 0; margin-top: 80px; font-size: 15px; }
-.site-footer .inner { display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; }
 
 @media (max-width: 640px) {
   .nav-links { gap: 20px; font-size: 16px; }
   .meta { gap: 18px; }
 }
+
+/* Footer (contact, social, legal) */
+.footer-top { display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; padding-bottom: 28px; border-bottom: 1px solid var(--line-soft); }
+.footer-brand { display: flex; gap: 20px; align-items: flex-start; flex: 1 1 380px; }
+.footer-brand img { flex: none; }
+.footer-contact { flex: 1 1 280px; }
+.footer-title { color: var(--gold); font-size: 22px; margin-bottom: 6px; }
+.site-footer p { margin: 0 0 10px; }
+.footer-legal { padding-top: 20px; font-size: 13px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; font-size: 14px; }
+.social-links { display: flex; gap: 12px; margin-top: 4px; }
+.social-links a { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; border: 1px solid var(--line); border-radius: 50%; color: var(--gold); }
+.social-links a:hover { border-color: var(--gold); color: var(--gold-hover); }
+
+/* Long-form text pages (About, Legal, proxy policy) */
+.prose { max-width: 820px; font-size: 18px; line-height: 1.6; color: var(--text-soft); }
+.prose p { margin: 0 0 16px; }
+.prose ul { margin: 0 0 16px; padding-left: 22px; }
+.prose li { margin-bottom: 8px; }
+.prose h2 { color: var(--gold); font-size: 30px; margin: 40px 0 8px; }
+.prose h3 { color: var(--gold); font-size: 21px; margin: 28px 0 8px; }
+.prose .subtitle { color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+.prose .contact-block { border-left: 2px solid var(--gold); background: var(--panel); padding: 12px 16px; font-size: 16px; margin-bottom: 16px; }
+.pillars { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); margin-top: 48px; }
+.pillars h3 { color: var(--gold); font-size: 24px; margin-bottom: 10px; }
+.pillars p { color: var(--text-soft); font-size: 16px; margin: 0; }

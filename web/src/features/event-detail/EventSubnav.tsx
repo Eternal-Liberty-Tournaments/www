@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type EventSection = "overview" | "badges" | "schedule" | "main" | "ondemand" | "guests" | "venue" | "info";
+export type EventSection = "overview" | "badges" | "schedule" | "main" | "ondemand" | "guests" | "venue" | "proxy" | "info";
 
 const items: { id: EventSection; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -10,6 +10,7 @@ const items: { id: EventSection; label: string }[] = [
   { id: "ondemand", label: "On-Demand" },
   { id: "guests", label: "Guests" },
   { id: "venue", label: "Travel & Hotels" },
+  { id: "proxy", label: "Proxy Policy" },
   { id: "info", label: "Event Info" },
 ];
 
@@ -33,7 +34,7 @@ export default function EventSubnav({
             {i.label}
           </Link>
         ))}
-        {registrationUrl && <a href={registrationUrl} className="btn btn-small subnav-cta">Get badges</a>}
+        {registrationUrl && <a href={registrationUrl} className="btn btn-small subnav-cta" target="_blank" rel="noopener noreferrer">Get badges</a>}
       </nav>
     </div>
   );
