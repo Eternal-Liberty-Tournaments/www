@@ -4,7 +4,8 @@ import { useLiveTournamentViewModel } from "./live-tournament-view-model";
 import styles from "./LiveTournamentStatus.module.css";
 
 /** Stateless rendering of the view model's state. All logic lives in the hook/reducer. */
-export default function LiveTournamentStatus({ tournamentId }: { tournamentId: string }) {
+/** `allowRetry=false` when rendered inside a link (a button can't be nested in an anchor). */
+export default function LiveTournamentStatus({ tournamentId, allowRetry = true }: { tournamentId: string; allowRetry?: boolean }) {
   const { state, actions } = useLiveTournamentViewModel(tournamentId);
 
   switch (state.status) {
@@ -17,7 +18,7 @@ export default function LiveTournamentStatus({ tournamentId }: { tournamentId: s
         <p className={styles.row}>
           <span className={styles.dotIdle} />
           {state.lastText ?? "Live updates paused"}
-          <button className={styles.retry} onClick={actions.onRetryPress}>Reconnect</button>
+          {allowRetry && <button className={styles.retry} onClick={actions.onRetryPress}>Reconnect</button>}
         </p>
       );
   }

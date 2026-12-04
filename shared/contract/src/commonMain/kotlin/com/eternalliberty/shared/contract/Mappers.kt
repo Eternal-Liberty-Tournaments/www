@@ -13,7 +13,7 @@ import kotlinx.datetime.LocalDateTime
 
 fun Event.toDto() = EventDto(slug, name, venue, city, startDate.toString(), endDate.toString(), registrationUrl, tournaments.map { it.toDto() })
 
-fun Tournament.toDto() = TournamentDto(id, name, format, startsAt.toString(), entryFeeCents, playerCap, registeredCount, status.name, isMainEvent)
+fun Tournament.toDto() = TournamentDto(id, name, format, startsAt.toString(), entryFeeCents, playerCap, registeredCount, status.name, isMainEvent, imageUrl)
 
 fun Standing.toDto() = StandingDto(rank, playerName, points, record)
 
@@ -42,6 +42,7 @@ fun TournamentDto.toDomain() = Tournament(
     entryFeeCents = entryFeeCents, playerCap = playerCap, registeredCount = registeredCount,
     status = TournamentStatus.entries.firstOrNull { it.name == status } ?: TournamentStatus.NotStarted,
     isMainEvent = isMainEvent,
+    imageUrl = imageUrl,
 )
 
 fun StandingDto.toDomain() = Standing(rank, playerName, points, record)

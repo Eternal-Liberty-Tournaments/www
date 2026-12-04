@@ -1,7 +1,41 @@
 package com.eternalliberty.backend.application.port
 
 import com.eternalliberty.shared.domain.model.LiveUpdate
+import com.eternalliberty.shared.domain.model.Tournament
+import com.eternalliberty.shared.domain.result.Outcome
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDate
+
+/** A tournament as listed by the platform, with the location data we need to group it into an event. */
+data class CatalogTournament(
+    val tournament: Tournament,
+    val venueName: String?,
+    val city: String?,
+)
+
+/** The organizer's own tournaments on the tournament platform (TopDeck today: GET /v2/me/tournaments). */
+interface TournamentCatalog {
+    suspend fun ownedTournaments(): Outcome<List<CatalogTournament>>
+}
+
+/** An ELT event as defined by staff: its name, venue and date window. Tournaments inside the window belong to it. */
+data class EventDefinition(
+    val slug: String,
+    val name: String,
+    val venue: String,
+    val city: String,
+    val startDate: LocalDate,
+    val endDate: LocalDate,
+    val registrationUrl: String?,
+)
+
+/** Per-tournament display settings staff can override (everything else comes from the platform). */
+data class TournamentSettings(val tournamentId: String, val isMainEvent: Boolean, val hidden: Boolean)
+
+interface EventDefinitionStore {
+    suspend fun eventDefinitions(): Outcome<List<EventDefinition>>
+    suspend fun tournamentSettings(): Outcome<List<TournamentSettings>>
+}
 
 /*
  * Backend-only ports: capabilities the application layer needs, implemented in backend/adapter.

@@ -1,58 +1,78 @@
 # Setup & deployment
 
-## 0. Before the first build
-The Gradle wrapper (Gradle 8.14.3) is included. Open the project in Android Studio, let it sync, and bump
-versions in `gradle/libs.versions.toml` to the latest stable releases (Android Studio highlights outdated ones).
-In `web/`, run `npm install` once to create `package-lock.json` and commit it.
+## Secrets: where they live
 
-## 1. Database — Postgres (currently hosted on Supabase)
-The code only needs a Postgres connection string, so any host works.
-1. Create a Postgres database in **US East** (close to the backend's `iad` region).
-2. Run `db/migrations/0001_init.sql` (creates tables + seeds Philadelphia 2027).
-3. Copy the JDBC connection string, user and password. If the host offers pooling, use **session** mode,
-   not transaction mode: JDBC prepared statements break on it.
-   (Supabase: Project Settings → Database → Session pooler.)
+| Secret | Lives in | Used by |
+|---|---|---|
+| `FLY_API_TOKEN` | GitHub → repo Settings → Secrets and variables → Actions | the deploy workflow |
+| `TOPDECK_API_KEY`, `TOPDECK_WEBHOOK_SECRET`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `ADMIN_TOKEN` | Fly.io app secrets (`fly secrets set …`) | the backend at runtime |
 
-## 2. Backend — Fly.io
+Rules: never commit secrets (`.env` is gitignored), never paste them in chats or issues, rotate any secret that leaks.
+
+## First deploy
+
+### 0. Tools (once, on your computer)
+- Install the Fly CLI: https://fly.io/docs/flyctl/install/ then `fly auth login`.
+
+### 1. Database (Postgres, currently hosted on Supabase)
+1. Create a project in **US East** (close to the backend's `iad` region). Save the database password somewhere safe.
+2. **SQL Editor** → paste and run `db/migrations/0001_init.sql`. This creates the tables and the
+   Eternal Liberty Philadelphia event (its tournaments are picked up from TopDeck by date).
+3. **Connect** (top of the dashboard) → **Session pooler** → copy the host, port, database and user.
+   Turn the host into a JDBC URL: `jdbc:postgresql://<host>:5432/postgres`.
+   Use the session pooler, not the transaction pooler (JDBC prepared statements break on it).
+
+### 2. Backend on Fly.io
+From the repo root:
 ```bash
-fly auth login
-fly launch --no-deploy            # keep the existing fly.toml when asked
-fly secrets set \
-  TOPDECK_API_KEY=... \
-  TOPDECK_WEBHOOK_SECRET=whsec_... \
-  DATABASE_URL=jdbc:postgresql://your-db-host:5432/postgres \
-  DATABASE_USER=postgres \
-  DATABASE_PASSWORD=... \
-  ADMIN_TOKEN=$(openssl rand -hex 24)
-./gradlew :backend:buildFatJar && fly deploy
-fly certs add api.eternal-liberty.com
+fly apps create elt-api        # pick another name if taken, then update `app` in fly.toml
+
+fly secrets set --app elt-api --stage \
+  TOPDECK_API_KEY='…' \
+  DATABASE_URL='jdbc:postgresql://<pooler-host>:5432/postgres' \
+  DATABASE_USER='postgres.<project-ref>' \
+  DATABASE_PASSWORD='…' \
+  ADMIN_TOKEN="$(openssl rand -hex 24)"
+
+fly tokens create deploy --app elt-api   # copy the output
 ```
-Push: `fly secrets set PUSH_CREDENTIALS_PATH=/app/push-credentials.json` and mount or bake the service
-account file securely (simplest: store the JSON in a secret and write it to disk at startup — TODO).
+Add that token to GitHub as the repository secret `FLY_API_TOKEN`. Then either merge to `main`
+(the **Deploy backend to Fly.io** workflow runs) or run the workflow manually from the Actions tab.
 
-GitHub auto-deploy: create a token with `fly tokens create deploy`, add it as the `FLY_API_TOKEN`
-repository secret. Pushes to `main` that touch `backend/`, `shared/domain/` or `shared/contract/` then deploy automatically.
+Check it: `https://elt-api.fly.dev/health` → `ok`, and `/events` → JSON with ELT's events.
+Logs: `fly logs --app elt-api`.
 
-## 3. TopDeck.gg
-1. Get an API key at https://topdeck.gg/developers.
-2. Developer portal → add webhook endpoint `https://api.eternal-liberty.com/webhooks/topdeck`, copy the `whsec_…` secret.
-3. Send a **ping** from the portal and check `fly logs` for "ping received" (this confirms signature handling).
-4. Make sure the TopDeck account that owns the key is staff (owner, or viewer) on every ELT tournament.
-5. Log a few real deliveries and adjust field names in `WebhookRoutes.kt` (`data.round`, `data.table`, …).
+### 3. TopDeck webhook (after step 2 works)
+1. TopDeck developer portal → add endpoint `https://elt-api.fly.dev/webhooks/topdeck`.
+   (Before the secret is set, the backend answers TopDeck's setup ping with 200 and refuses everything else.)
+2. Copy the `whsec_…` secret → `fly secrets set --app elt-api TOPDECK_WEBHOOK_SECRET='whsec_…'`.
+3. Send a ping from the portal; `fly logs` should show `ping … Ignored`.
+4. Make sure the TopDeck account that owns the API key is staff on every ELT tournament (owner already is).
 
-## 4. Website — Cloudflare Pages
-1. Cloudflare dashboard → Workers & Pages → Create → Pages → connect the GitHub repo.
-2. Build settings: **root directory** `web`, build command `npm run build`, output directory `out`.
-3. Environment variable: `NEXT_PUBLIC_API_URL=https://api.eternal-liberty.com`.
-4. Custom domain: `eternal-liberty.com` and `www`.
-5. Optional: create a **deploy hook** and call it from Ktor when event details change, so static pages rebuild.
+### 4. Custom domain for the API
+The DNS part is done by whoever manages the IONOS domain: send them [`docs/dns-setup.md`](dns-setup.md).
 
-## 5. DNS — IONOS
-- `eternal-liberty.com` / `www` → Cloudflare Pages (CNAME / records shown in the Cloudflare dashboard)
-- `api` → Fly.io (records shown by `fly certs add`)
-- **Leave MX records alone** so email keeps working.
+```bash
+fly certs add api.eternal-liberty.com --app elt-api
+```
+In IONOS → Domains & SSL → `eternal-liberty.com` → DNS → add the record Fly shows
+(usually CNAME `api` → `elt-api.fly.dev`). **Don't change MX or other existing records.**
+`fly certs check api.eternal-liberty.com` until it's issued, then switch the TopDeck webhook URL to
+`https://api.eternal-liberty.com/webhooks/topdeck`.
 
-## 6. Apps
+### 5. Website
+Hosting is being decided (Fly.io or Cloudflare Pages); steps will be added here.
+The site needs `NEXT_PUBLIC_API_URL` (e.g. `https://elt-api.fly.dev` until DNS is ready),
+and the backend's `WEB_ORIGINS` (in `fly.toml`) must include the site's URL for live updates.
+
+## Managing events
+- **New event**: insert a row in `events` (slug, name, venue, city, start/end date, registration URL).
+  Every ELT tournament on TopDeck whose start date falls in that window appears under it automatically.
+- **Side event / hide a tournament**: insert into `tournament_settings` (`is_main_event = false` or `hidden = true`).
+- **Guests, prizes, on-demand pods, hours**: edit `web/src/content/events.ts`.
+- Tournaments outside any event window still show up, as single-tournament events.
+
+## Apps
 - Android: open in Android Studio, run `mobile/composeApp`. Add `google-services.json` for FCM (not committed).
 - iOS: see `mobile/iosApp/README.md`.
 - To test against a local server, change `ApiConfig()` in `mobile/composeApp/.../di/AppModules.kt` to `ApiConfig("http://10.0.2.2:8080")` (Android emulator).
