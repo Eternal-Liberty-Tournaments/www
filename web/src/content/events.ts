@@ -78,7 +78,6 @@ export type EventContent = {
   travel?: TravelInfo;
   amenities?: Amenities;
   outfitter?: { name: string; text: string; url?: string };
-  info: { title: string; text: string; href?: string }[];
 };
 
 export type TournamentContent = {
@@ -379,11 +378,6 @@ export const eventContent: Record<string, EventContent> = {
       text: "Buy, sell and trade high-end Eternal singles all weekend, or book a pre-event selling appointment.",
       url: "https://www.propagandamtg.com/",
     },
-    info: [
-      { title: "Amenities", text: "Old City dining, sightseeing and entertainment near the venue", href: "#amenities" },
-      { title: "FAQ", text: "Attending, badges, food, venue and more", href: "/faq/" },
-      { title: "Proxy Policy", text: "Up to 15 proxies in the Vintage Classic, none in Legacy or Premodern", href: "/proxy-policy/" },
-    ],
   },
 };
 

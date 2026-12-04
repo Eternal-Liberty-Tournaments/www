@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export type EventSection = "overview" | "badges" | "schedule" | "main" | "ondemand" | "guests" | "venue" | "info";
+export type EventSection = "overview" | "badges" | "schedule" | "main" | "ondemand" | "guests" | "venue";
 
 const items: { id: EventSection; label: string }[] = [
   { id: "overview", label: "Overview" },
@@ -10,7 +10,6 @@ const items: { id: EventSection; label: string }[] = [
   { id: "ondemand", label: "On-Demand" },
   { id: "guests", label: "Guests" },
   { id: "venue", label: "Travel & Hotels" },
-  { id: "info", label: "Event Info" },
 ];
 
 /** Event-level menu: every section about one event lives under that event (not in the main nav). */

@@ -43,7 +43,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   outline.push({ id: "venue", label: "Venue" });
   if (travel) outline.push({ id: "travel", label: "Travel & Hotels" });
   if (content?.amenities) outline.push({ id: "amenities", label: "Amenities" });
-  if (content?.info.length) outline.push({ id: "info", label: "Event Info" });
   const has = (id: string) => outline.some((i) => i.id === id);
   // Google Maps search for the venue by name and address (shows the business pin, hours and photos).
   const mapQuery = venue && encodeURIComponent(`${venue.name}, ${venue.addressLines.join(", ")}`);
@@ -343,19 +342,6 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
             </section>
           )}
 
-          {content && content.info.length > 0 && (
-            <section id="info" className="section">
-              <h2 style={{ fontSize: 36, marginBottom: 20 }}>Event info</h2>
-              <div className="grid">
-                {content.info.map((i) => (
-                  <a key={i.title} href={i.href} className={i.href ? "card card-link" : "card"} style={{ background: "transparent" }}>
-                    <div style={{ fontSize: 22, color: "var(--gold)" }}>{i.title}{i.href ? " →" : ""}</div>
-                    <div className="muted" style={{ fontSize: 15, marginTop: 6 }}>{i.text}</div>
-                  </a>
-                ))}
-              </div>
-            </section>
-          )}
         </div>
       </div>
     </>
