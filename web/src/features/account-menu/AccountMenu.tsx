@@ -3,12 +3,15 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { ACCOUNT_PATH } from "@/features/account/account-view-model";
+import { signInHref } from "@/features/account/return-to";
+import { usePathname } from "next/navigation";
 import { initialsOf } from "./account-menu-reducer";
 import { useAccountMenuViewModel } from "./account-menu-view-model";
 
 /** Header: "Sign in" when signed out; the person's photo with an Account / Sign out menu when signed in. */
 export default function AccountMenu() {
   const { state, actions } = useAccountMenuViewModel();
+  const pathname = usePathname();
   const root = useRef<HTMLDivElement>(null);
   const menuOpen = state.status === "signedIn" && state.menuOpen;
 
@@ -26,7 +29,21 @@ export default function AccountMenu() {
   }, [menuOpen, actions]);
 
   if (state.status === "checking") return <span className="avatar-slot" aria-hidden="true" />;
-  if (state.status === "signedOut") return <Link href={ACCOUNT_PATH} className="nav-account">Sign in</Link>;
+  if (state.status === "signedOut") {
+    return (
+      <a
+        href={signInHref(ACCOUNT_PATH, pathname)}
+        className="nav-account"
+        onClick={(e) => {
+          // Include the #section so people land back exactly where they were.
+          e.preventDefault();
+          window.location.assign(signInHref(ACCOUNT_PATH, window.location.pathname + window.location.hash));
+        }}
+      >
+        Sign in
+      </a>
+    );
+  };
 
   const { profile } = state;
   return (
