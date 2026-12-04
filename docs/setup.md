@@ -4,7 +4,8 @@
 
 | Secret | Lives in | Used by |
 |---|---|---|
-| `FLY_API_TOKEN` | GitHub → repo Settings → Secrets and variables → Actions | the deploy workflow |
+| `FLY_API_TOKEN` | GitHub → repo Settings → Secrets and variables → Actions | the backend deploy workflow |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub → repo Settings → Secrets and variables → Actions | the website deploy workflow |
 | `TOPDECK_API_KEY`, `TOPDECK_WEBHOOK_SECRET`, `DATABASE_URL`, `DATABASE_USER`, `DATABASE_PASSWORD`, `ADMIN_TOKEN` | Fly.io app secrets (`fly secrets set …`) | the backend at runtime |
 
 Rules: never commit secrets (`.env` is gitignored), never paste them in chats or issues, rotate any secret that leaks.
@@ -62,10 +63,19 @@ In IONOS → Domains & SSL → `eternal-liberty.com` → DNS → add the record 
 `fly certs check api.eternal-liberty.com` until it's issued, then switch the TopDeck webhook URL to
 `https://api.eternal-liberty.com/webhooks/topdeck`.
 
-### 5. Website
-Hosting is being decided (Fly.io or Cloudflare Pages); steps will be added here.
-The site needs `NEXT_PUBLIC_API_URL` (e.g. `https://elt-api.fly.dev` until DNS is ready),
-and the backend's `WEB_ORIGINS` (in `fly.toml`) must include the site's URL for live updates.
+### 5. Website (Cloudflare Pages, static)
+`.github/workflows/deploy-web.yml` builds `web/` and publishes `web/out` to the hosting project `elt-web`
+(preview: https://elt-web.pages.dev). It runs on pushes to `web/**`, on demand, and every 3 hours so baked-in
+event data stays fresh.
+
+1. Cloudflare dashboard → **Manage account → Account API tokens → Create token → Custom token**, permission
+   **Account · Cloudflare Pages · Edit**. Save it as GitHub secret `CLOUDFLARE_API_TOKEN`.
+2. Copy the **Account ID** (Workers & Pages overview, right column) into GitHub secret `CLOUDFLARE_ACCOUNT_ID`.
+3. Actions → **Deploy website** → **Run workflow**.
+
+The backend's `WEB_ORIGINS` (in `fly.toml`) must list the site's address for live updates. Going live on
+`www.eternal-liberty.com` later: add it as a custom domain on the Pages project, then a CNAME `www` →
+`elt-web.pages.dev` in IONOS, and forward the bare domain to `www`.
 
 ## Managing events
 - **New event**: insert a row in `events` (slug, name, venue, city, start/end date, registration URL).
