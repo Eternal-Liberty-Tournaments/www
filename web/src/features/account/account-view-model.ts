@@ -4,11 +4,19 @@ import { useEffect, useMemo, useReducer, useRef } from "react";
 import type { AccountRepository, SessionStore } from "@/domain/repositories";
 import { accountRepository, sessionStore } from "@/app-container";
 import { accountReducer, initialAccountState, isValidDisplayName, type SignInError } from "./account-reducer";
+import { safeReturnPath } from "./return-to";
 
 /** Path of the account page; providers send people back here with ?login_code= or ?login_error=. */
 export const ACCOUNT_PATH = "/account/";
 
 const loginErrors: Record<string, SignInError> = { cancelled: "cancelled" };
+
+/** Survives the round trip to the sign-in provider (same tab). */
+const RETURN_KEY = "elt.returnTo";
+const readReturn = () => { try { return sessionStorage.getItem(RETURN_KEY); } catch { return null; } };
+const writeReturn = (path: string | null) => {
+  try { if (path) sessionStorage.setItem(RETURN_KEY, path); else sessionStorage.removeItem(RETURN_KEY); } catch { /* unavailable */ }
+};
 
 /** Restores the session, finishes a sign-in coming back from a provider, and handles profile actions. */
 export function useAccountViewModel(
@@ -25,13 +33,18 @@ export function useAccountViewModel(
     const params = new URLSearchParams(window.location.search);
     const loginCode = params.get("login_code");
     const loginError = params.get("login_error");
-    if (loginCode || loginError) window.history.replaceState(null, "", window.location.pathname);
+    const next = safeReturnPath(params.get("next"), ACCOUNT_PATH);
+    if (next) writeReturn(next);
+    if (loginCode || loginError || params.has("next")) window.history.replaceState(null, "", window.location.pathname);
 
     (async () => {
       if (loginCode) {
         const result = await accounts.exchangeLoginCode(loginCode);
         if (result.ok) {
           session.write(result.value.token);
+          const back = safeReturnPath(readReturn(), ACCOUNT_PATH);
+          writeReturn(null);
+          if (back) return window.location.replace(back); // back to the page they signed in from
           return dispatch({ type: "profileReceived", profile: result.value.profile });
         }
         return dispatch({ type: "loginErrorReceived", error: "failed" });
