@@ -16,6 +16,7 @@ import com.eternalliberty.backend.adapter.topdeck.TopDeckTournamentCatalog
 import com.eternalliberty.backend.adapter.topdeck.TopDeckTournamentRepository
 import com.eternalliberty.backend.adapter.topdeck.createTopDeckHttpClient
 import com.eternalliberty.backend.application.service.CatalogEventRepository
+import com.eternalliberty.backend.application.service.NoTournamentCatalog
 import com.eternalliberty.backend.adapter.topdeck.TopDeckWebhookMapper
 import com.eternalliberty.backend.application.usecase.HandlePlatformEventUseCase
 import com.eternalliberty.backend.application.usecase.PostNoteUseCase
@@ -51,6 +52,7 @@ fun main() {
 }
 
 fun Application.module(config: AppConfig) {
+    val log = environment.log
     installPlugins(config)
 
     // --- Composition root: the only place that knows concrete implementations ---------------
@@ -61,7 +63,8 @@ fun Application.module(config: AppConfig) {
     val topDeck = createTopDeckHttpClient(config.topDeckApiKey)
 
     val events = CatalogEventRepository(
-        catalog = TopDeckTournamentCatalog(topDeck, config.venueZone),
+        catalog = config.topDeckApiKey?.let { TopDeckTournamentCatalog(topDeck, config.venueZone) }
+            ?: NoTournamentCatalog.also { log.warn("TOPDECK_API_KEY not set: events are served without tournaments") },
         definitions = PostgresEventDefinitionStore(db),
     )
     val notes = PostgresNoteRepository(db)

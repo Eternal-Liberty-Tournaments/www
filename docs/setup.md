@@ -36,6 +36,8 @@ fly secrets set --app elt-api --stage \
 
 fly tokens create deploy --app elt-api   # copy the output
 ```
+`TOPDECK_API_KEY` can be added later: without it the backend runs and shows the events defined in the database, just without tournaments. Add it any time with `fly secrets set --app elt-api TOPDECK_API_KEY='…'` (Fly restarts the app; no redeploy).
+
 Add that token to GitHub as the repository secret `FLY_API_TOKEN`. Then either merge to `main`
 (the **Deploy backend to Fly.io** workflow runs) or run the workflow manually from the Actions tab.
 
