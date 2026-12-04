@@ -16,7 +16,6 @@ export function SiteHeader({ current }: { current?: "events" | "about" | "proxy"
           <Link href="/events/" aria-current={current === "events" ? "page" : undefined}>Events</Link>
           <Link href="/about/" aria-current={current === "about" ? "page" : undefined}>About</Link>
           <Link href="/proxy-policy/" aria-current={current === "proxy" ? "page" : undefined}>Proxy Policy</Link>
-          <a href="#contact">Contact</a>
           <AccountMenu />
         </div>
       </nav>
