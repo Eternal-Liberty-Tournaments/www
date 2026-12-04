@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventDetail, getEventsOverview } from "@/app-container";
 import { contentForEvent, contentForTournament } from "@/content/events";
-import EventSubnav, { type EventSection } from "@/features/event-detail/EventSubnav";
+import EventOutline, { type OutlineItem } from "@/features/event-detail/EventOutline";
 import TournamentCard from "@/features/event-detail/TournamentCard";
 import { buildSchedule } from "@/presentation/event-view";
 import { formatDateRange, formatFee } from "@/presentation/format";
@@ -30,16 +30,20 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const side = event.tournaments.filter((t) => !t.isMainEvent);
   const schedule = buildSchedule(event.tournaments, content?.scheduleNotes ?? []);
 
-  const sections: EventSection[] = ["overview", "badges", "schedule", "main"];
-  if (content?.onDemand || side.length) sections.push("ondemand");
-  if (content?.guests.length) sections.push("guests");
-  sections.push("venue");
-  if (content?.info.length) sections.push("info");
+  const outline: OutlineItem[] = [
+    { id: "top", label: "Overview" },
+    { id: "badges", label: "Badges & Registration" },
+    { id: "schedule", label: "Schedule" },
+    { id: "main", label: "Main Events" },
+  ];
+  if (content?.onDemand || side.length) outline.push({ id: "ondemand", label: "On-Demand" });
+  if (content?.guests.length) outline.push({ id: "guests", label: "Guests" });
+  outline.push({ id: "venue", label: "Travel & Hotels" });
+  if (content?.info.length) outline.push({ id: "info", label: "Event Info" });
+  const has = (id: string) => outline.some((i) => i.id === id);
 
   return (
     <>
-      <EventSubnav slug={slug} eventName={event.name} active="overview" registrationUrl={event.registrationUrl} sections={sections} />
-
       <section id="top" className="hero-event">
         <div className="container" style={{ padding: "48px 24px 56px" }}>
           <div className="breadcrumb"><Link href="/events/">Events</Link> / {event.name}</div>
@@ -58,7 +62,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </div>
       </section>
 
-      <section id="badges" className="container section">
+      <div className="container event-layout">
+        <EventOutline title={event.name} items={outline} registrationUrl={event.registrationUrl} />
+        <div className="event-main">
+
+      <section id="badges" className="section">
         <div className="script">Join us</div>
         <h2 className="h-section">Badges &amp; registration</h2>
         {content?.badgesNote && <p className="soft" style={{ marginTop: -8, marginBottom: 24 }}>{content.badgesNote}</p>}
@@ -110,7 +118,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </div>
       </section>
 
-      <section id="schedule" className="container section">
+      <section id="schedule" className="section">
         <div className="script">{schedule.length > 1 ? `${schedule.length} days of Eternal` : "Plan your day"}</div>
         <h2 className="h-section">Schedule</h2>
         {schedule.length === 0 ? <p className="muted">The schedule will be posted soon.</p> : (
@@ -136,7 +144,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         )}
       </section>
 
-      <section id="main" className="container section">
+      <section id="main" className="section">
         <div className="script">The championships</div>
         <h2 className="h-section">Main events</h2>
         <p className="muted live-line" style={{ fontSize: 14, marginTop: -8, marginBottom: 20 }}>
@@ -149,8 +157,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         )}
       </section>
 
-      {sections.includes("ondemand") && (
-        <section id="ondemand" className="container section">
+      {has("ondemand") && (
+        <section id="ondemand" className="section">
           <div className="card">
             <div className="split" style={{ gap: 24 }}>
               <div>
@@ -186,7 +194,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       )}
 
       {content && content.guests.length > 0 && (
-        <section id="guests" className="container section">
+        <section id="guests" className="section">
           <div className="script">Special guests</div>
           <h2 className="h-section">Guests &amp; featured artists</h2>
           <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 14 }}>
@@ -203,7 +211,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </section>
       )}
 
-      <section id="venue" className="container section">
+      <section id="venue" className="section">
         <div className="split">
           <div className="card">
             <div className="eyebrow">Venue</div>
@@ -229,7 +237,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       </section>
 
       {content && content.info.length > 0 && (
-        <section id="info" className="container section">
+        <section id="info" className="section">
           <h2 style={{ fontSize: 36, marginBottom: 20 }}>Event info</h2>
           <div className="grid">
             {content.info.map((i) => (
@@ -241,6 +249,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
           </div>
         </section>
       )}
+        </div>
+      </div>
     </>
   );
 }

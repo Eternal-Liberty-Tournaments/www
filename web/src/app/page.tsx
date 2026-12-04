@@ -2,33 +2,35 @@ import Link from "next/link";
 import { getEventsOverview } from "@/app-container";
 import EventRow from "@/features/events/EventRow";
 
-// Home: the Eternal Liberty brand, the next event (if any), and why ELT. Everything else lives under Events.
+// Home: a compact brand banner, the upcoming events (visible without scrolling), and why ELT.
 export default async function HomePage() {
   const overview = await getEventsOverview();
-  const next = overview.ok ? overview.value.upcoming[0] : undefined;
+  // The next few events, so at least two are visible without scrolling.
+  const upcoming = overview.ok ? overview.value.upcoming.slice(0, 3) : [];
 
   return (
     <>
       <section className="hero-home">
         <div className="hero-home-inner">
-          <div className="soft" style={{ fontSize: 20 }}>Eternal Liberty Tournaments presents</div>
           <h1>Eternal Liberty</h1>
-          <div className="script" style={{ fontSize: 46, color: "var(--text)", marginTop: 18 }}>
+          <div className="script" style={{ fontSize: "clamp(26px, 3.4vw, 36px)", color: "var(--text)", marginTop: 10 }}>
             Eternal Magic by the Players, For the Players
           </div>
-          <p className="soft" style={{ fontSize: 20, maxWidth: 680, margin: "28px auto 0" }}>
+          <p className="soft" style={{ fontSize: 18, maxWidth: 640, margin: "14px auto 0" }}>
             Competitive Legacy, Vintage, Premodern and Pauper events with guaranteed prizes and same-day payouts.
           </p>
         </div>
       </section>
 
-      <section className="container" style={{ maxWidth: 1000, padding: "72px 24px 24px" }}>
-        {next ? (
+      <section className="container" style={{ maxWidth: 1000, padding: "32px 24px 24px" }}>
+        {upcoming.length > 0 ? (
           <>
-            <div className="script" style={{ textAlign: "center", marginBottom: 16 }}>Our next event</div>
-            <EventRow event={next} highlight />
-            <p style={{ textAlign: "center", marginTop: 18, fontSize: 17 }}>
-              <Link href="/events/">See all upcoming events →</Link>
+            <div className="script" style={{ textAlign: "center", marginBottom: 12 }}>Upcoming events</div>
+            <div className="stack" style={{ gap: 14 }}>
+              {upcoming.map((e, i) => <EventRow key={e.slug} event={e} highlight={i === 0} />)}
+            </div>
+            <p style={{ textAlign: "center", marginTop: 16, fontSize: 17 }}>
+              <Link href="/events/">All events →</Link>
             </p>
           </>
         ) : (
