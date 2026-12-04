@@ -34,6 +34,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   if (content?.onDemand || side.length) sections.push("ondemand");
   if (content?.guests.length) sections.push("guests");
   sections.push("venue");
+  if (content?.proxyPolicy) sections.push("proxy");
   if (content?.info.length) sections.push("info");
 
   return (
@@ -62,24 +63,51 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="script">Join us</div>
         <h2 className="h-section">Badges &amp; registration</h2>
         {content?.badgesNote && <p className="soft" style={{ marginTop: -8, marginBottom: 24 }}>{content.badgesNote}</p>}
+        {content?.badges && content.badges.length > 0 && (
+          <div className="grid" style={{ marginBottom: 20 }}>
+            {content.badges.map((b) => (
+              <div key={b.name} className="card card-gold stack" style={{ gap: 10 }}>
+                <div className="eyebrow">Weekend badge{b.limit ? ` · ${b.limit}` : ""}</div>
+                <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
+                  <span style={{ fontSize: 26 }}>{b.name}</span>
+                  <span style={{ fontSize: 26, color: "var(--gold)" }}>{b.price}</span>
+                </div>
+                <div className="soft" style={{ fontSize: 16 }}>{b.entries}</div>
+                <ul className="soft" style={{ margin: 0, paddingLeft: 20, fontSize: 16 }}>
+                  {b.perks.map((perk) => <li key={perk}>{perk}</li>)}
+                </ul>
+                {b.value && <div className="muted" style={{ fontSize: 14 }}>{b.value}</div>}
+                <a href={b.url} className="btn" style={{ marginTop: "auto" }} target="_blank" rel="noopener noreferrer">Get this badge</a>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="split">
-          {event.registrationUrl && (
+          {event.registrationUrl && !content?.badges?.length && (
             <div className="card card-gold stack">
               <div className="eyebrow">Weekend badges</div>
-              <div className="soft">Badge types, prices and what's included are on the event's TopDeck page.</div>
-              <a href={event.registrationUrl} className="btn" style={{ marginTop: "auto" }}>Get badges on TopDeck</a>
+              <div className="soft">Badge types, prices and what's included are on the event's registration page.</div>
+              <a href={event.registrationUrl} className="btn" style={{ marginTop: "auto" }} target="_blank" rel="noopener noreferrer">Get badges</a>
             </div>
           )}
           <div className="card stack" style={{ gap: 0 }}>
-            <div className="eyebrow" style={{ marginBottom: 8 }}>Main event registration</div>
+            <div className="eyebrow" style={{ marginBottom: 8 }}>Single main event registration</div>
             {main.length === 0 && <div className="muted">Main events will be announced soon.</div>}
             {main.map((t) => (
               <Link key={t.id} href={`/events/${slug}/${encodeURIComponent(t.id)}/`} className="row" style={{ color: "var(--text)" }}>
                 <span>{t.name}</span><span style={{ color: "var(--gold)" }}>{formatFee(t.entryFeeCents) ?? ""} →</span>
               </Link>
             ))}
-            {content?.onDemand && <div className="muted" style={{ fontSize: 14, marginTop: 10 }}>On-demand side events register onsite.</div>}
           </div>
+          {(content?.registrationNotes?.length || event.registrationUrl) && (
+            <div className="card stack" style={{ gap: 10 }}>
+              <div className="eyebrow">Good to know</div>
+              {content?.registrationNotes?.map((n) => <div key={n} className="soft" style={{ fontSize: 16 }}>{n}</div>)}
+              {event.registrationUrl && (
+                <a href={event.registrationUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: 16 }}>All badges &amp; registration options →</a>
+              )}
+            </div>
+          )}
         </div>
       </section>
 
@@ -113,7 +141,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="script">The championships</div>
         <h2 className="h-section">Main events</h2>
         <p className="muted live-line" style={{ fontSize: 14, marginTop: -8, marginBottom: 20 }}>
-          <span className="dot dot-live" />Registration counts and status from TopDeck.gg · live updates during the event
+          <span className="dot dot-live" />Live registration counts and status · live updates during the event
         </p>
         {main.length === 0 ? <p className="muted">Main events will be announced soon.</p> : (
           <div className="grid">
@@ -201,15 +229,27 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         </div>
       </section>
 
+      {content?.proxyPolicy && (
+        <section id="proxy" className="container section">
+          <div className="script">Read before you sleeve up</div>
+          <h2 className="h-section">{content.proxyPolicy.title}</h2>
+          {content.proxyPolicy.subtitle && <div className="muted" style={{ marginTop: -10, marginBottom: 16, fontStyle: "italic" }}>{content.proxyPolicy.subtitle}</div>}
+          <div className="prose">
+            <p style={{ color: "var(--gold)", fontSize: 21 }}>{content.proxyPolicy.headline}</p>
+            {content.proxyPolicy.paragraphs.map((p) => <p key={p.slice(0, 40)}>{p}</p>)}
+          </div>
+        </section>
+      )}
+
       {content && content.info.length > 0 && (
         <section id="info" className="container section">
           <h2 style={{ fontSize: 36, marginBottom: 20 }}>Event info</h2>
           <div className="grid">
             {content.info.map((i) => (
-              <div key={i.title} className="card" style={{ background: "transparent" }}>
-                <div style={{ fontSize: 22, color: "var(--gold)" }}>{i.title}</div>
+              <a key={i.title} href={i.href} className={i.href ? "card card-link" : "card"} style={{ background: "transparent" }}>
+                <div style={{ fontSize: 22, color: "var(--gold)" }}>{i.title}{i.href ? " →" : ""}</div>
                 <div className="muted" style={{ fontSize: 15, marginTop: 6 }}>{i.text}</div>
-              </div>
+              </a>
             ))}
           </div>
         </section>

@@ -13,7 +13,7 @@ export default async function EventsPage() {
       <div className="script">Eternal Magic, all year</div>
       <h1 className="h-page">Events</h1>
       <p className="soft" style={{ fontSize: 19, maxWidth: 640, marginTop: 12 }}>
-        Every Eternal Liberty event, with dates, registration and capacity synced from TopDeck.gg.
+        Every Eternal Liberty event, with live dates, registration and capacity.
       </p>
 
       {!overview.ok ? (

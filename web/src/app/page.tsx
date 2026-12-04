@@ -42,7 +42,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section id="about" className="container" style={{ padding: "56px 24px 32px" }}>
+      <section id="why" className="container" style={{ padding: "56px 24px 32px" }}>
         <p style={{ textAlign: "center", fontSize: 30, lineHeight: 1.4, maxWidth: 860, margin: "0 auto 48px" }}>
           George Washington <strong style={{ color: "var(--gold)" }}>never</strong> told a lie,{" "}
           <strong style={{ color: "var(--gold)" }}>and neither do our payouts.</strong>
