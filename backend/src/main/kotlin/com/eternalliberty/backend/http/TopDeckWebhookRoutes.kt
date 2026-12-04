@@ -21,13 +21,20 @@ private val log = LoggerFactory.getLogger("TopDeckWebhook")
  * TopDeck needs a 2xx within 10 seconds: verify and acknowledge first, then process in the background.
  */
 fun Route.topDeckWebhookRoutes(
-    verifier: TopDeckSignatureVerifier,
+    verifier: TopDeckSignatureVerifier?, // null = webhooks not configured yet
     mapper: TopDeckWebhookMapper,
     handlePlatformEvent: HandlePlatformEventUseCase,
     background: CoroutineScope,
 ) {
     post("/webhooks/topdeck") {
         val raw = call.receive<ByteArray>() // raw bytes: the signature covers the exact body
+        if (verifier == null) {
+            // Secret not set yet (it's only shown after the endpoint is created). Acknowledge the setup ping so
+            // TopDeck accepts the URL; acting on anything unverified would be unsafe, so everything else is refused.
+            val isPing = runCatching { mapper.map(raw.decodeToString()).type == "ping" }.getOrDefault(false)
+            return@post if (isPing) call.respond(HttpStatusCode.OK)
+            else call.respond(HttpStatusCode.ServiceUnavailable, "Webhook secret not configured")
+        }
         if (!verifier.verify(raw, call.request.header("X-TopDeck-Signature"))) {
             return@post call.respond(HttpStatusCode.Unauthorized)
         }

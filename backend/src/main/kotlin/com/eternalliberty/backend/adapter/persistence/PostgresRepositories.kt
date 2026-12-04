@@ -1,10 +1,9 @@
 package com.eternalliberty.backend.adapter.persistence
 
-import com.eternalliberty.shared.domain.model.Event
+import com.eternalliberty.backend.application.port.EventDefinition
+import com.eternalliberty.backend.application.port.EventDefinitionStore
+import com.eternalliberty.backend.application.port.TournamentSettings
 import com.eternalliberty.shared.domain.model.Note
-import com.eternalliberty.shared.domain.model.Tournament
-import com.eternalliberty.shared.domain.model.TournamentStatus
-import com.eternalliberty.shared.domain.repository.EventRepository
 import com.eternalliberty.shared.domain.repository.NoteRepository
 import com.eternalliberty.shared.domain.result.DomainError
 import com.eternalliberty.shared.domain.result.Outcome
@@ -12,7 +11,6 @@ import com.eternalliberty.backend.application.port.IncomingPlatformEvent
 import com.eternalliberty.backend.application.port.PlatformEventStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.toKotlinLocalDateTime
 import org.slf4j.LoggerFactory
 import java.sql.ResultSet
 import java.util.UUID
@@ -29,52 +27,43 @@ private suspend fun <T> dbCall(block: suspend () -> T): Outcome<T> = try {
     Outcome.Failure(DomainError.Unknown(e.message))
 }
 
-class PostgresEventRepository(private val db: PostgresDatabase) : EventRepository {
+/** Staff-defined events (name, venue, date window) and per-tournament display settings. */
+class PostgresEventDefinitionStore(private val db: PostgresDatabase) : EventDefinitionStore {
 
-    override suspend fun getEvents(): Outcome<List<Event>> = dbCall { query(slug = null) }
-
-    override suspend fun getEvent(slug: String): Outcome<Event> = when (val result = dbCall { query(slug) }) {
-        is Outcome.Success -> result.value.firstOrNull()?.let { Outcome.Success(it) } ?: Outcome.Failure(DomainError.NotFound)
-        is Outcome.Failure -> result
-    }
-
-    private suspend fun query(slug: String?): List<Event> = db.withConnection { c ->
-        c.prepareStatement(
-            """
-            select e.slug, e.name, e.venue, e.city, e.start_date, e.end_date, e.registration_url,
-                   t.id, t.name, t.format, t.starts_at_local, t.entry_fee_cents, t.player_cap, t.is_main_event
-            from events e left join tournaments t on t.event_slug = e.slug
-            where (?::text is null or e.slug = ?)
-            order by e.start_date, t.starts_at_local
-            """.trimIndent()
-        ).use { st ->
-            st.setString(1, slug)
-            st.setString(2, slug)
-            st.executeQuery().use { rs -> rs.toEvents() }
-        }
-    }
-
-    private fun ResultSet.toEvents(): List<Event> {
-        val byEvent = linkedMapOf<String, Pair<Event, MutableList<Tournament>>>()
-        while (next()) {
-            val (_, tournaments) = byEvent.getOrPut(getString("slug")) {
-                Event(
-                    slug = getString("slug"), name = getString(2), venue = getString("venue"), city = getString("city"),
-                    startDate = LocalDate.parse(getString("start_date")), endDate = LocalDate.parse(getString("end_date")),
-                    registrationUrl = getString("registration_url"), tournaments = emptyList(),
-                ) to mutableListOf()
-            }
-            getString("id")?.let { id ->
-                tournaments += Tournament(
-                    id = id, name = getString(9), format = getString("format"),
-                    startsAt = getTimestamp("starts_at_local").toLocalDateTime().toKotlinLocalDateTime(),
-                    entryFeeCents = getObject("entry_fee_cents") as Int?, playerCap = getObject("player_cap") as Int?,
-                    registeredCount = null, // live count comes from the platform, not our table
-                    status = TournamentStatus.NotStarted, isMainEvent = getBoolean("is_main_event"),
-                )
+    override suspend fun eventDefinitions(): Outcome<List<EventDefinition>> = dbCall {
+        db.withConnection { c ->
+            c.prepareStatement(
+                "select slug, name, venue, city, start_date, end_date, registration_url from events order by start_date"
+            ).use { st ->
+                st.executeQuery().use { rs ->
+                    buildList {
+                        while (rs.next()) add(
+                            EventDefinition(
+                                slug = rs.getString("slug"), name = rs.getString("name"),
+                                venue = rs.getString("venue"), city = rs.getString("city"),
+                                startDate = LocalDate.parse(rs.getString("start_date")),
+                                endDate = LocalDate.parse(rs.getString("end_date")),
+                                registrationUrl = rs.getString("registration_url"),
+                            )
+                        )
+                    }
+                }
             }
         }
-        return byEvent.values.map { (event, tournaments) -> event.copy(tournaments = tournaments) }
+    }
+
+    override suspend fun tournamentSettings(): Outcome<List<TournamentSettings>> = dbCall {
+        db.withConnection { c ->
+            c.prepareStatement("select tournament_id, is_main_event, hidden from tournament_settings").use { st ->
+                st.executeQuery().use { rs ->
+                    buildList {
+                        while (rs.next()) add(
+                            TournamentSettings(rs.getString("tournament_id"), rs.getBoolean("is_main_event"), rs.getBoolean("hidden"))
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

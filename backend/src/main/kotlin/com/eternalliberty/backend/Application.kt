@@ -6,13 +6,16 @@ import com.eternalliberty.shared.domain.usecase.GetEventsUseCase
 import com.eternalliberty.shared.domain.usecase.ObserveTournamentLiveUseCase
 import com.eternalliberty.backend.adapter.live.InMemoryLiveBroadcaster
 import com.eternalliberty.backend.adapter.persistence.PostgresDatabase
-import com.eternalliberty.backend.adapter.persistence.PostgresEventRepository
+import com.eternalliberty.backend.adapter.persistence.PostgresEventDefinitionStore
 import com.eternalliberty.backend.adapter.persistence.PostgresNoteRepository
 import com.eternalliberty.backend.adapter.persistence.PostgresPlatformEventStore
 import com.eternalliberty.backend.adapter.push.FcmPushNotifier
 import com.eternalliberty.backend.adapter.push.LoggingPushNotifier
 import com.eternalliberty.backend.adapter.topdeck.TopDeckSignatureVerifier
+import com.eternalliberty.backend.adapter.topdeck.TopDeckTournamentCatalog
 import com.eternalliberty.backend.adapter.topdeck.TopDeckTournamentRepository
+import com.eternalliberty.backend.adapter.topdeck.createTopDeckHttpClient
+import com.eternalliberty.backend.application.service.CatalogEventRepository
 import com.eternalliberty.backend.adapter.topdeck.TopDeckWebhookMapper
 import com.eternalliberty.backend.application.usecase.HandlePlatformEventUseCase
 import com.eternalliberty.backend.application.usecase.PostNoteUseCase
@@ -55,9 +58,14 @@ fun Application.module(config: AppConfig) {
     val broadcaster = InMemoryLiveBroadcaster()
     val push = config.pushCredentialsPath?.let(::FcmPushNotifier) ?: LoggingPushNotifier()
 
-    val events = PostgresEventRepository(db)
+    val topDeck = createTopDeckHttpClient(config.topDeckApiKey)
+
+    val events = CatalogEventRepository(
+        catalog = TopDeckTournamentCatalog(topDeck, config.venueZone),
+        definitions = PostgresEventDefinitionStore(db),
+    )
     val notes = PostgresNoteRepository(db)
-    val tournaments = TopDeckTournamentRepository(config.topDeckApiKey, broadcaster)
+    val tournaments = TopDeckTournamentRepository(topDeck, broadcaster)
     val platformEvents = PostgresPlatformEventStore(db)
 
     val background = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -75,7 +83,7 @@ fun Application.module(config: AppConfig) {
         )
         liveRoutes(ObserveTournamentLiveUseCase(tournaments))
         topDeckWebhookRoutes(
-            verifier = TopDeckSignatureVerifier(config.topDeckWebhookSecret),
+            verifier = config.topDeckWebhookSecret?.let(::TopDeckSignatureVerifier),
             mapper = TopDeckWebhookMapper(),
             handlePlatformEvent = HandlePlatformEventUseCase(platformEvents, broadcaster, push),
             background = background,
@@ -88,9 +96,12 @@ private fun Application.installPlugins(config: AppConfig) {
     install(CallLogging)
     install(SSE)
     install(CORS) {
-        val host = config.webOrigin.removePrefix("https://").removePrefix("http://")
-        allowHost(host, schemes = listOf("http", "https"))
-        if (!host.startsWith("localhost")) allowHost("www.$host", schemes = listOf("https"))
+        config.webOrigins.forEach { origin ->
+            val scheme = origin.substringBefore("://")
+            val host = origin.substringAfter("://")
+            allowHost(host, schemes = listOf(scheme))
+            if (scheme == "https" && host.count { it == '.' } == 1) allowHost("www.$host", schemes = listOf("https"))
+        }
         allowMethod(HttpMethod.Get)
         allowMethod(HttpMethod.Post)
         allowHeader(HttpHeaders.ContentType)

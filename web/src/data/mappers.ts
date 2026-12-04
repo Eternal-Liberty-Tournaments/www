@@ -13,6 +13,7 @@ export const toTournament = (dto: TournamentDto): Tournament => ({
   registeredCount: dto.registeredCount ?? null,
   status: statuses.find((s) => s === dto.status) ?? "NotStarted",
   isMainEvent: dto.isMainEvent ?? true,
+  imageUrl: dto.imageUrl ?? null,
 });
 
 export const toEvent = (dto: EventDto): Event => ({

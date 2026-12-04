@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest";
+import type { Tournament } from "@/domain/models";
+import { availableActions, buildSchedule, formatDayTitle, registrationLabel } from "./event-view";
+
+const t = (id: string, startsAt: string, extra: Partial<Tournament> = {}): Tournament => ({
+  id, name: id, format: "Legacy", startsAt, entryFeeCents: 10500, playerCap: 128, registeredCount: 32,
+  status: "NotStarted", isMainEvent: true, imageUrl: null, ...extra,
+});
+
+describe("event-view", () => {
+  it("titles days in venue-local terms", () => expect(formatDayTitle("2027-02-06")).toBe("Saturday, Feb 6"));
+
+  it("merges tournaments and schedule notes per day, sorted by time", () => {
+    const days = buildSchedule(
+      [t("vintage", "2027-02-07T10:30"), t("premodern", "2027-02-07T09:30"), t("legacy", "2027-02-06T10:30")],
+      [{ day: "2027-02-07", time: "9:00 AM", label: "Pods" }, { day: "2027-02-06", time: "3:00 PM", label: "Pods" }],
+    );
+    expect(days.map((d) => d.title)).toEqual(["Saturday, Feb 6", "Sunday, Feb 7"]);
+    expect(days[1].items.map((i) => i.label)).toEqual(["Pods", "premodern", "vintage"]);
+    expect(days[0].items.map((i) => i.time)).toEqual(["10:30 AM", "3:00 PM"]);
+  });
+
+  it("labels registration with and without caps", () => {
+    expect(registrationLabel(t("a", "2027-02-06T10:30"))).toEqual({ text: "32 / 128 registered", percent: 25 });
+    expect(registrationLabel(t("b", "2027-02-06T10:30", { playerCap: null }))).toEqual({ text: "32 registered", percent: null });
+    expect(registrationLabel(t("c", "2027-02-06T10:30", { registeredCount: null })).percent).toBeNull();
+  });
+
+  it("derives actions from the live status", () => {
+    const before = Object.fromEntries(availableActions("NotStarted").map((a) => [a.label, a.state]));
+    const live = Object.fromEntries(availableActions("InProgress").map((a) => [a.label, a.state]));
+    expect(before["Register"]).toBe("available");
+    expect(before["Find my table"]).toBe("notYet");
+    expect(live["Register"]).toBe("closed");
+    expect(live["Report match result"]).toBe("available");
+    expect(availableActions("Finished").find((a) => a.label === "Top 8 decklists")?.state).toBe("available");
+  });
+});

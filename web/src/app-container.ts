@@ -1,6 +1,7 @@
 // Composition root: the only file that picks concrete implementations.
-// Server components import use cases from here; client components get the live source from here.
+// Server components import use cases from here; client view-models get their sources from here.
 import { HttpEventRepository } from "@/data/http-event-repository";
+import { HttpNoteRepository } from "@/data/http-note-repository";
 import { SseLiveUpdateSource } from "@/data/sse-live-update-source";
 import { makeGetEventDetail, makeGetEventsOverview } from "@/domain/usecases";
 
@@ -14,4 +15,5 @@ const todayInEastern = () => new Date().toLocaleDateString("en-CA", { timeZone: 
 export const getEventsOverview = makeGetEventsOverview(eventRepository, todayInEastern);
 export const getEventDetail = makeGetEventDetail(eventRepository);
 
+export const noteRepository = new HttpNoteRepository(API_URL);
 export const liveUpdateSource = new SseLiveUpdateSource(API_URL);

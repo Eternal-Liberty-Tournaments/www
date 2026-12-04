@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { getEventsOverview } from "@/app-container";
-import EventCard from "@/features/events/EventCard";
-import { errorMessage, formatDateRange } from "@/presentation/format";
+import EventRow from "@/features/events/EventRow";
+import EventsTabs from "@/features/events/EventsTabs";
+import { errorMessage } from "@/presentation/format";
 
 export const metadata = { title: "Events · Eternal Liberty" };
 
@@ -9,33 +9,32 @@ export default async function EventsPage() {
   const overview = await getEventsOverview();
 
   return (
-    <div className="container" style={{ padding: "64px 24px" }}>
-      <div className="script" style={{ fontSize: 38 }}>Eternal Magic, all year</div>
-      <h1 style={{ fontSize: 64, fontWeight: 400, margin: 0 }}>Events</h1>
+    <div className="container" style={{ padding: "64px 24px 24px" }}>
+      <div className="script">Eternal Magic, all year</div>
+      <h1 className="h-page">Events</h1>
+      <p className="soft" style={{ fontSize: 19, maxWidth: 640, marginTop: 12 }}>
+        Every Eternal Liberty event, with dates, registration and capacity synced from TopDeck.gg.
+      </p>
 
       {!overview.ok ? (
         <p className="muted" style={{ marginTop: 32 }}>{errorMessage(overview.error)}</p>
       ) : (
-        <>
-          <h2 style={{ fontWeight: 400, marginTop: 40 }}>Upcoming</h2>
-          {overview.value.upcoming.length === 0 && <p className="muted">Our next event will be announced soon.</p>}
-          <div style={{ display: "grid", gap: 16 }}>
-            {overview.value.upcoming.map((e, i) => <EventCard key={e.slug} event={e} highlight={i === 0} />)}
-          </div>
-
-          {overview.value.past.length > 0 && (
-            <>
-              <h2 style={{ fontWeight: 400, marginTop: 48 }}>Past events</h2>
-              <div style={{ display: "grid", gap: 12 }}>
-                {overview.value.past.map((e) => (
-                  <Link key={e.slug} href={`/events/${e.slug}/`} style={{ color: "var(--muted)" }}>
-                    {e.name} · {formatDateRange(e.startDate, e.endDate)}
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
-        </>
+        <EventsTabs
+          upcoming={
+            overview.value.upcoming.length ? (
+              <div className="stack">{overview.value.upcoming.map((e, i) => <EventRow key={e.slug} event={e} highlight={i === 0} />)}</div>
+            ) : (
+              <p className="muted">Our next event will be announced soon.</p>
+            )
+          }
+          past={
+            overview.value.past.length ? (
+              <div className="stack">{overview.value.past.map((e) => <EventRow key={e.slug} event={e} past />)}</div>
+            ) : (
+              <p className="muted">Past events and results will appear here.</p>
+            )
+          }
+        />
       )}
     </div>
   );

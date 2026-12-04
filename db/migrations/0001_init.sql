@@ -2,6 +2,7 @@
 -- Only the backend connects to the database; browsers never hit these tables directly,
 -- so Row Level Security (where supported) is enabled with no public policies (deny by default).
 
+-- Staff-defined events: a name, venue and date window (the platform has no 'convention' link to group by).
 create table events (
   slug              text primary key,                -- e.g. 'philadelphia-2027'
   name              text not null,
@@ -13,18 +14,15 @@ create table events (
   created_at        timestamptz not null default now()
 );
 
-create table tournaments (
-  id               text primary key,                 -- the tournament platform's ID (TopDeck TID today)
-  event_slug       text not null references events(slug) on delete cascade,
-  name             text not null,
-  format           text not null,
-  starts_at_local  timestamp not null,               -- venue-local time, as shown on the schedule
-  entry_fee_cents  int,
-  player_cap       int,
-  is_main_event    boolean not null default true,
-  created_at       timestamptz not null default now()
+-- Tournaments themselves come live from the tournament platform (only the organizer's own).
+-- A tournament belongs to the event whose date window contains its venue-local start date.
+-- This table only stores staff overrides; tournaments without a row use the defaults.
+create table tournament_settings (
+  tournament_id  text primary key,                 -- the tournament platform's ID (TopDeck TID today)
+  is_main_event  boolean not null default true,    -- false = show under side events
+  hidden         boolean not null default false,   -- true = never show (tests, private leagues)
+  updated_at     timestamptz not null default now()
 );
-create index on tournaments (event_slug);
 
 -- Every event pushed by a tournament platform, deduplicated by its event id (retries reuse it).
 create table platform_events (
@@ -41,7 +39,7 @@ create index on platform_events (tournament_id, occurred_at_ms);
 -- Organizer notes shown on tournament pages and pushed to players.
 create table notes (
   id             uuid primary key,
-  tournament_id  text references tournaments(id) on delete cascade,
+  tournament_id  text,
   tag            text not null,
   body           text not null,
   created_at     timestamptz not null default now()
@@ -66,21 +64,13 @@ create table device_tokens (
 );
 
 alter table events          enable row level security;
-alter table tournaments     enable row level security;
+alter table tournament_settings enable row level security;
 alter table platform_events enable row level security;
 alter table notes           enable row level security;
 alter table users           enable row level security;
 alter table device_tokens   enable row level security;
 
--- Seed: Eternal Liberty Philadelphia (tournament IDs from the current eternal-liberty.com links)
+-- Seed: Eternal Liberty Philadelphia. Its tournaments are picked up from the platform by date (Feb 5–7, 2027).
 insert into events (slug, name, venue, city, start_date, end_date, registration_url) values
   ('philadelphia-2027', 'Eternal Liberty Philadelphia', 'Hamilton''s Hand', 'Philadelphia, PA',
    '2027-02-05', '2027-02-07', 'https://topdeck.gg/conventions/eternal-liberty-philadelphia/');
-
-insert into tournaments (id, event_slug, name, format, starts_at_local, entry_fee_cents, player_cap) values
-  ('eternal-liberty-philadelphia-legacy-main-event-10000', 'philadelphia-2027',
-   'The Philadelphia Legacy Championship', 'Legacy', '2027-02-06 10:30', 10000, 128),
-  ('premodern-main-event-sun', 'philadelphia-2027',
-   'Old City Premodern Open', 'Premodern', '2027-02-07 09:30', 10000, 128),
-  ('vintage-main-sunday', 'philadelphia-2027',
-   'The Independence Vintage Classic', 'Vintage', '2027-02-07 10:30', 25000, 64);
