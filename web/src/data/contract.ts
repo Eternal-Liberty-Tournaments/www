@@ -10,6 +10,7 @@ export type TournamentDto = {
   registeredCount?: number;
   status?: string;
   isMainEvent?: boolean;
+  imageUrl?: string;
 };
 
 export type EventDto = {

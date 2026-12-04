@@ -14,6 +14,7 @@ export type Tournament = {
   registeredCount: number | null;
   status: TournamentStatus;
   isMainEvent: boolean;
+  imageUrl: string | null;
 };
 
 export type Event = {

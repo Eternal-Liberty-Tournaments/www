@@ -1,30 +1,112 @@
-/* Colors and type from the Eternal Liberty design mockup */
+/* Eternal Liberty look (matches the 2026 event site mock): Gentium serif, gold on near-black, script accents. */
 :root {
   --bg: #111111;
+  --bg-raised: #141210;
   --panel: #1a1816;
+  --panel-quiet: #151413;
   --line: #3a342b;
+  --line-soft: #2c2a26;
   --gold: #c8a97e;
   --gold-hover: #e3c9a0;
   --text: #f2eee7;
+  --text-soft: #d9d2c5;
   --muted: #a8a196;
   --live: #9ccb9a;
 }
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
-body { font-family: var(--font-serif), Georgia, serif; }
+body { font-family: var(--font-serif), Georgia, serif; line-height: 1.5; }
 a { color: var(--gold); text-decoration: none; }
 a:hover { color: var(--gold-hover); }
+h1, h2, h3 { font-weight: 400; margin: 0; }
+img { max-width: 100%; display: block; }
 
 .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
-.script { font-family: var(--font-script), cursive; color: var(--gold); }
+.section { padding: 64px 0 16px; }
+.script { font-family: var(--font-script), cursive; color: var(--gold); font-size: 36px; line-height: 1.2; }
+.eyebrow { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); }
 .muted { color: var(--muted); }
-.card { background: var(--panel); border: 1px solid var(--line); padding: 24px; }
-.btn { display: inline-block; background: var(--gold); color: var(--bg); padding: 13px 22px; font: inherit; font-weight: 700; border: 0; cursor: pointer; }
-.btn:hover { color: var(--bg); background: var(--gold-hover); }
+.soft { color: var(--text-soft); }
+.h-page { font-size: clamp(44px, 6vw, 64px); }
+.h-section { font-size: clamp(32px, 4vw, 44px); margin-bottom: 20px; }
 
-.nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 18px 24px; max-width: 1200px; margin: 0 auto; }
-.nav-links { display: flex; gap: 32px; font-size: 18px; }
+/* Header */
+.site-header { border-bottom: 1px solid var(--line-soft); }
+.site-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 24px; max-width: 1200px; margin: 0 auto; }
+.logo { display: flex; align-items: center; gap: 12px; color: var(--gold); font-size: 22px; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 32px; font-size: 18px; }
 .nav-links a { color: var(--text); }
-header.site { border-bottom: 1px solid #2c2a26; }
-footer.site { border-top: 1px solid #2c2a26; background: #0b0b0b; color: var(--muted); padding: 32px 0; margin-top: 80px; font-size: 15px; }
+.nav-links a[aria-current="page"] { color: var(--gold); border-bottom: 1px solid var(--gold); }
+
+/* Event sub-navigation */
+.subnav { border-bottom: 1px solid var(--line-soft); background: var(--bg-raised); }
+.subnav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 28px; overflow-x: auto; font-size: 16px; }
+.subnav-inner a { color: var(--text-soft); padding: 14px 0; white-space: nowrap; border-bottom: 2px solid transparent; }
+.subnav-inner a.active { color: var(--gold); border-bottom-color: var(--gold); }
+.subnav-title { color: var(--gold); font-weight: 700; white-space: nowrap; padding: 14px 0; }
+.subnav-cta { margin-left: auto; }
+
+/* Buttons & chips */
+.btn { display: inline-block; background: var(--gold); color: var(--bg); padding: 13px 22px; font: inherit; font-size: 17px; font-weight: 700; border: 0; cursor: pointer; text-align: center; }
+.btn:hover { color: var(--bg); background: var(--gold-hover); }
+.btn-small { padding: 9px 16px; font-size: 15px; }
+.btn-outline { display: inline-block; border: 1px solid #5a5146; color: var(--text); padding: 13px 22px; font: inherit; font-size: 17px; background: none; cursor: pointer; text-align: center; }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; }
+.chip { border: 1px solid var(--line); padding: 4px 10px; font-size: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-sample { border: 1px solid #5a5146; padding: 2px 8px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+
+/* Cards & grids */
+.card { background: var(--panel); border: 1px solid var(--line); padding: 24px; }
+.card-gold { border-color: var(--gold); }
+.card-quiet { background: var(--panel-quiet); border: 1px dashed var(--line); padding: 24px; }
+.card-link { display: block; color: var(--text); }
+.card-link:hover { color: var(--text); border-color: var(--gold); }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.split { display: flex; flex-wrap: wrap; gap: 20px; }
+.split > * { flex: 1 1 340px; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
+.stat { border: 1px solid var(--line-soft); padding: 8px 2px; }
+.stat strong { display: block; font-weight: 400; font-size: 18px; }
+.stat span { font-size: 12px; color: var(--muted); }
+.date-block { text-align: center; min-width: 88px; border: 1px solid var(--line); padding: 10px 6px; }
+.date-block .m { font-size: 14px; letter-spacing: 1.5px; color: var(--gold); }
+.date-block .d { font-size: 32px; line-height: 1.1; }
+.date-block .y { font-size: 13px; color: var(--muted); }
+.row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.row:last-child { border-bottom: 0; }
+.bar { height: 6px; background: var(--line-soft); margin-top: 6px; }
+.bar > div { height: 6px; background: var(--gold); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot-live { background: var(--live); }
+.dot-idle { background: var(--muted); }
+.live-line { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Heroes */
+.hero-home { position: relative; text-align: center; border-bottom: 1px solid var(--line-soft);
+  background: linear-gradient(rgba(17,17,17,.55), rgba(17,17,17,.85)), url(/images/independence-hall.jpg) center 35% / cover no-repeat; }
+.hero-home-inner { max-width: 1000px; margin: 0 auto; padding: 140px 24px 130px; }
+.hero-home h1 { font-size: clamp(56px, 9vw, 104px); line-height: 1; color: var(--gold); margin-top: 12px; }
+.hero-event { border-bottom: 1px solid var(--line-soft);
+  background: linear-gradient(90deg, rgba(17,17,17,.94) 30%, rgba(17,17,17,.55)), url(/images/hamiltons-hand.jpg) center / cover no-repeat; }
+.hero-event h1 { font-size: clamp(44px, 6vw, 72px); line-height: 1.05; color: var(--gold); margin-top: 16px; }
+.meta { display: flex; flex-wrap: wrap; gap: 32px; margin-top: 28px; font-size: 18px; color: var(--text-soft); }
+.breadcrumb { font-size: 15px; color: var(--muted); }
+.breadcrumb a { color: var(--muted); }
+
+/* Tabs (client toggles) */
+.tabs { display: inline-flex; gap: 4px; border: 1px solid var(--line); padding: 4px; }
+.tab { min-height: 44px; padding: 0 16px; border: 0; cursor: pointer; font: inherit; font-size: 16px; background: transparent; color: var(--text-soft); }
+.tab[aria-pressed="true"] { background: var(--gold); color: var(--bg); }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--line-soft); background: #0b0b0b; color: var(--muted); padding: 40px 0; margin-top: 80px; font-size: 15px; }
+.site-footer .inner { display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; }
+
+@media (max-width: 640px) {
+  .nav-links { gap: 20px; font-size: 16px; }
+  .meta { gap: 18px; }
+}

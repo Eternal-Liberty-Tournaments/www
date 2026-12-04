@@ -35,6 +35,7 @@ data class TournamentDto(
     val registeredCount: Int? = null,
     val status: String = "NotStarted",
     val isMainEvent: Boolean = true,
+    val imageUrl: String? = null,
 )
 
 @Serializable

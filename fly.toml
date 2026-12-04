@@ -1,6 +1,6 @@
 # Fly.io config for the Ktor backend. Lives at the repo root; the image packages the jar built from backend/.
 # First time: `fly launch --no-deploy` (keep this file), then set secrets (see docs/setup.md), then `fly deploy`.
-app = "eternal-liberty-api"
+app = "elt-api"
 primary_region = "iad" # Ashburn, VA — close to Philadelphia; keep the database in US East too
 
 [build]
@@ -8,7 +8,9 @@ primary_region = "iad" # Ashburn, VA — close to Philadelphia; keep the databas
 
 [env]
   PORT = "8080"
-  WEB_ORIGIN = "https://eternal-liberty.com"
+  # Comma-separated origins allowed to call the API from browsers (add the website's temporary URL until DNS is set)
+  WEB_ORIGINS = "https://eternal-liberty.com"
+  VENUE_TIME_ZONE = "America/New_York"
 
 [http_service]
   internal_port = 8080

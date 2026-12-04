@@ -24,11 +24,13 @@ data class Tournament(
     val format: String,
     /** Venue-local start time: what players see on the schedule. */
     val startsAt: LocalDateTime,
+    /** Cheapest entry in cents, including the platform's service fee when the player pays it. */
     val entryFeeCents: Int?,
     val playerCap: Int?,
     val registeredCount: Int?,
     val status: TournamentStatus,
     val isMainEvent: Boolean,
+    val imageUrl: String? = null,
 )
 
 enum class TournamentStatus { NotStarted, CheckIn, InProgress, Finished }
