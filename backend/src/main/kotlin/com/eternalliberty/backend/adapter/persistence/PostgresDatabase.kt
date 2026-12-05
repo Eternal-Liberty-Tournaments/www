@@ -17,6 +17,13 @@ class PostgresDatabase(config: AppConfig) {
         username = config.databaseUser
         password = config.databasePassword
         maximumPoolSize = 5
+        minimumIdle = 2
+        // The hosted pooler closes idle connections; keep ours warm and recycle them before it does, so a request
+        // never waits on reconnecting (that was the occasional multi-second delay).
+        keepaliveTime = 60_000
+        idleTimeout = 120_000
+        maxLifetime = 300_000
+        connectionTimeout = 5_000
     })
 
     suspend fun <T> withConnection(block: (Connection) -> T): T = withContext(Dispatchers.IO) {

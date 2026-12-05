@@ -41,7 +41,11 @@ export interface AccountRepository {
 export interface SessionStore {
   read(): string | null;
   write(token: string): void;
+  /** Signs out locally: forgets the token and the cached profile. */
   clear(): void;
+  /** Last profile seen, shown instantly on the next page load while it's refreshed in the background. */
+  readProfile(): Profile | null;
+  writeProfile(profile: Profile): void;
   /** Tell listeners the signed-in profile changed (e.g. a new display name) without a new token. */
   announceProfileChange(): void;
   /** Called on sign-in, sign-out and profile changes, in this tab and other tabs. */

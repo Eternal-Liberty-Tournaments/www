@@ -18,9 +18,15 @@ export function useAccountMenuViewModel(
       const attempt = ++latest;
       const token = session.read();
       if (!token) return dispatch({ type: "sessionMissing" });
+      // Show the last known profile right away; refresh it from the server in the background.
+      const cached = session.readProfile();
+      if (cached) dispatch({ type: "profileReceived", profile: cached });
       const result = await accounts.getProfile(token);
       if (attempt !== latest) return; // a newer change arrived meanwhile
-      if (result.ok) dispatch({ type: "profileReceived", profile: result.value });
+      if (result.ok) {
+        session.writeProfile(result.value);
+        dispatch({ type: "profileReceived", profile: result.value });
+      }
       else if (result.error === "unauthorized") dispatch({ type: "sessionMissing" });
       // Network errors keep showing the last state; the next change or visit retries.
     };

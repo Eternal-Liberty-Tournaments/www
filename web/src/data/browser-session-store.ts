@@ -1,6 +1,8 @@
+import type { Profile } from "@/domain/models";
 import type { SessionStore, Unsubscribe } from "@/domain/repositories";
 
 const KEY = "elt.session";
+const PROFILE_KEY = "elt.profile";
 
 /**
  * Keeps the session token in localStorage so people stay signed in between visits, and tells the header and the
@@ -9,6 +11,7 @@ const KEY = "elt.session";
  */
 export class BrowserSessionStore implements SessionStore {
   private memory: string | null = null;
+  private profile: Profile | null = null;
   private readonly listeners = new Set<() => void>();
 
   read(): string | null {
@@ -31,12 +34,33 @@ export class BrowserSessionStore implements SessionStore {
 
   clear(): void {
     this.memory = null;
+    this.profile = null;
     try {
       window.localStorage.removeItem(KEY);
+      window.localStorage.removeItem(PROFILE_KEY);
     } catch {
       /* nothing stored */
     }
     this.emit();
+  }
+
+  readProfile(): Profile | null {
+    if (this.read() === null) return null;
+    try {
+      const raw = window.localStorage.getItem(PROFILE_KEY);
+      return raw ? (JSON.parse(raw) as Profile) : this.profile;
+    } catch {
+      return this.profile;
+    }
+  }
+
+  writeProfile(profile: Profile): void {
+    this.profile = profile;
+    try {
+      window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    } catch {
+      /* memory only */
+    }
   }
 
   announceProfileChange(): void {
