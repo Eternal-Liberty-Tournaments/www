@@ -41,6 +41,7 @@ export function useAccountViewModel(
       if (loginCode) {
         const result = await accounts.exchangeLoginCode(loginCode);
         if (result.ok) {
+          session.writeProfile(result.value.profile);
           session.write(result.value.token);
           const back = safeReturnPath(readReturn(), ACCOUNT_PATH);
           writeReturn(null);
@@ -53,7 +54,10 @@ export function useAccountViewModel(
 
       const token = session.read();
       if (!token) return dispatch({ type: "sessionMissing" });
+      const cached = session.readProfile();
+      if (cached) dispatch({ type: "profileReceived", profile: cached });
       const profile = await accounts.getProfile(token);
+      if (profile.ok) session.writeProfile(profile.value);
       if (!profile.ok && profile.error === "unauthorized") session.clear();
       dispatch(profile.ok ? { type: "profileReceived", profile: profile.value } : { type: "profileLoadFailed", error: profile.error });
     })();
@@ -84,7 +88,10 @@ export function useAccountViewModel(
         dispatch({ type: "displayNameSubmitted" });
         const result = await accounts.updateDisplayName(token, name.trim());
         dispatch(result.ok ? { type: "profileReceived", profile: result.value } : { type: "displayNameRejected", error: result.error });
-        if (result.ok) session.announceProfileChange();
+        if (result.ok) {
+          session.writeProfile(result.value);
+          session.announceProfileChange();
+        }
       },
       onSignOutPress: async () => {
         const token = session.read();
